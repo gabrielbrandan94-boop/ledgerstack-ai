@@ -34,6 +34,10 @@ You are an enterprise accounting software analyst. Return ONLY valid JSON (no ma
 If starting price is not publicly listed, set starting_price_usd to 0 and pricing_model to "Custom Quote".
 """
 
+def save_tools(tools_list: list) -> None:
+    with open("tools.json", "w", encoding="utf-8") as f:
+        json.dump(tools_list, f, indent=2, ensure_ascii=False)
+
 def pick_active_flash_model() -> str:
     resp = requests.get(f"{BASE_URL}/models?key={GEMINI_API_KEY}", timeout=20)
     resp.raise_for_status()
@@ -47,7 +51,6 @@ def pick_active_flash_model() -> str:
     ]
     if not candidates:
         raise RuntimeError(f"No standard flash model found. Available: {[m['name'] for m in models]}")
-    # Prefer flash-lite first (highest free-tier RPM), otherwise standard flash
     lite = [c for c in candidates if "lite" in c.lower()]
     chosen = sorted(lite, reverse=True)[0] if lite else sorted(candidates, reverse=True)[0]
     print(f"Using active model: {chosen}")
@@ -64,17 +67,18 @@ def enrich_tool(model_name: str, tool_name: str) -> dict:
             "responseMimeType": "application/json"
         }
     }
-    for attempt in range(3):
-        resp = requests.post(url, json=payload, timeout=30)
-        if resp.status_code == 429:
-            wait = 25 * (attempt + 1)
-            print(f"Rate limit (429) on {tool_name}. Waiting {wait}s...")
+    retryable_codes = {429, 500, 502, 503, 504}
+    for attempt in range(5):
+        resp = requests.post(url, json=payload, timeout=35)
+        if resp.status_code in retryable_codes:
+            wait = 20 * (attempt + 1)
+            print(f"HTTP {resp.status_code} on {tool_name} (attempt {attempt + 1}/5). Waiting {wait}s...")
             time.sleep(wait)
             continue
         resp.raise_for_status()
         raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(raw_text)
-    raise RuntimeError(f"Exceeded retries due to rate limit on {tool_name}")
+    raise RuntimeError(f"Exceeded retries on {tool_name} after repeated temporary errors")
 
 def main():
     model_name = pick_active_flash_model()
@@ -86,16 +90,22 @@ def main():
     added_count = 0
 
     for candidate in CANDIDATE_TOOLS:
-        enriched = enrich_tool(model_name, candidate)
+        try:
+            enriched = enrich_tool(model_name, candidate)
+        except Exception as exc:
+            print(f"Skipped {candidate} due to error: {exc}")
+            save_tools(existing)
+            continue
+
         if enriched["name"].lower() not in existing_names:
             existing.append(enriched)
             existing_names.add(enriched["name"].lower())
             added_count += 1
-            print(f"Added: {enriched['name']}")
+            save_tools(existing)
+            print(f"Added & saved: {enriched['name']}")
         time.sleep(12)
 
-    with open("tools.json", "w", encoding="utf-8") as f:
-        json.dump(existing, f, indent=2, ensure_ascii=False)
+    save_tools(existing)
     print(f"Done. Added {added_count} new tools. Total: {len(existing)}")
 
 if __name__ == "__main__":
