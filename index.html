@@ -16,7 +16,7 @@
         <span class="text-xl font-bold tracking-tight text-emerald-400">LedgerStack AI</span>
         <span class="ml-2 text-xs uppercase tracking-wider bg-slate-800 text-slate-300 px-2 py-0.5 rounded">CPA Edition</span>
       </div>
-      <a id="proCtaTop" href="#PRO_CHECKOUT_URL" target="_blank"
+      <a id="proCtaTop" href="#pricing"
          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg transition">
         Unlock Full Database + Weekly Alerts ($19/mo)
       </a>
@@ -48,14 +48,83 @@
     <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
+  <!-- Pricing Section (Required for Payment Processor Verification) -->
+  <section id="pricing" class="max-w-4xl mx-auto px-4 pb-20">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-8 text-center">
+      <span class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Pro Membership</span>
+      <h2 class="text-2xl md:text-3xl font-bold text-white mt-2">LedgerStack AI Pro Database</h2>
+      <p class="text-slate-400 text-sm mt-2 max-w-xl mx-auto">
+        Full downloadable CSV database of verified accounting AI software, unredacted ROI benchmarks, security compliance notes, and automated weekly updates.
+      </p>
+      <div class="mt-6">
+        <span class="text-4xl font-extrabold text-white">$19</span>
+        <span class="text-slate-400 text-sm"> / month (cancel anytime)</span>
+      </div>
+      <div class="mt-6">
+        <a id="proCtaBottom" href="#pricing" target="_blank"
+           class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-6 py-3 rounded-lg transition">
+          Subscribe Now — Instant Access
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer with Legal Policies -->
+  <footer class="border-t border-slate-800 py-8 px-4 text-center text-xs text-slate-500 space-y-3">
     <p>Updated weekly via automated verification pipeline. Verify vendor security terms before client deployment.</p>
+    <div class="flex justify-center gap-6 text-slate-400">
+      <button onclick="openPolicy('terms')" class="hover:text-white underline">Terms of Service</button>
+      <button onclick="openPolicy('privacy')" class="hover:text-white underline">Privacy Policy</button>
+      <button onclick="openPolicy('refund')" class="hover:text-white underline">Refund Policy</button>
+    </div>
+    <p class="text-slate-600">&copy; 2026 LedgerStack AI. All rights reserved.</p>
   </footer>
 
+  <!-- Simple Legal Modal -->
+  <div id="policyModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 text-left">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="policyTitle" class="text-lg font-bold text-white">Policy</h3>
+        <button onclick="closePolicy()" class="text-slate-400 hover:text-white text-sm">Close &times;</button>
+      </div>
+      <div id="policyBody" class="mt-4 text-xs text-slate-300 space-y-2 leading-relaxed max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
   <script>
-    const PRO_LINK = "https://your-store.lemonsqueezy.com/checkout"; // Reemplazar con tu link real
-    document.getElementById("proCtaTop").href = PRO_LINK;
+    // REEMPLAZA ESTA URL POR TU PAYMENT LINK REAL DE PADDLE CUANDO LO TENGAS:
+    const PRO_LINK = "PON_AQUI_TU_PAYMENT_LINK_DE_PADDLE";
+
+    if (PRO_LINK.startsWith("http")) {
+      document.getElementById("proCtaTop").href = PRO_LINK;
+      document.getElementById("proCtaTop").target = "_blank";
+      document.getElementById("proCtaBottom").href = PRO_LINK;
+    }
+
+    const POLICIES = {
+      terms: {
+        title: "Terms of Service",
+        body: "LedgerStack AI provides a curated informational directory and downloadable dataset of third-party accounting software. Subscriptions renew monthly at $19 USD until canceled. All software names and trademarks belong to their respective owners. We provide data for informational research purposes only and do not guarantee specific financial or compliance outcomes."
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: "We collect only the minimum information required to process your subscription and deliver access to the Pro database. Payment processing is handled securely by Paddle as our Merchant of Record. We do not sell or rent subscriber email addresses or personal data to third parties."
+      },
+      refund: {
+        title: "Refund Policy",
+        body: "You may cancel your monthly subscription at any time to prevent future billing. If you experience technical issues accessing the Pro database or are unsatisfied within 7 days of your initial purchase, contact support for a full refund."
+      }
+    };
+
+    function openPolicy(key) {
+      document.getElementById("policyTitle").textContent = POLICIES[key].title;
+      document.getElementById("policyBody").textContent = POLICIES[key].body;
+      document.getElementById("policyModal").classList.remove("hidden");
+    }
+
+    function closePolicy() {
+      document.getElementById("policyModal").classList.add("hidden");
+    }
 
     let allTools = [];
 
@@ -116,7 +185,7 @@
           <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
             <span>Verified: ${tool.last_verified}</span>
             ${locked
-              ? `<a href="${PRO_LINK}" target="_blank" class="text-emerald-400 font-semibold hover:underline">Unlock Pro Data &rarr;</a>`
+              ? `<a href="${PRO_LINK.startsWith('http') ? PRO_LINK : '#pricing'}" ${PRO_LINK.startsWith('http') ? 'target="_blank"' : ''} class="text-emerald-400 font-semibold hover:underline">Unlock Pro Data &rarr;</a>`
               : `<span class="text-slate-300">${tool.target_firm_size}</span>`
             }
           </div>
