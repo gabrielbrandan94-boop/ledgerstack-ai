@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerStack AI — Curated AI Tools & Workflows for CPA & Accounting Firms</title>
+  <meta name="description" content="Verified AI software, SOC2 compliance status, and automation workflows for modern accounting and CPA firms." />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/70 sticky top-0 z-10 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="text-xl font-bold tracking-tight text-emerald-400">LedgerStack AI</span>
+        <span class="ml-2 text-xs uppercase tracking-wider bg-slate-800 text-slate-300 px-2 py-0.5 rounded">CPA Edition</span>
+      </div>
+      <a id="proCtaTop" href="#PRO_CHECKOUT_URL" target="_blank"
+         class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg transition">
+        Unlock Full Database + Weekly Alerts ($19/mo)
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 pt-12 pb-8 text-center">
+    <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+      Verified AI Stack & Automation Workflows for Accounting Firms
+    </h1>
+    <p class="mt-4 text-slate-400 max-w-2xl mx-auto text-base md:text-lg">
+      Stop wasting billable hours testing generic AI hype. Filter tools by QuickBooks/NetSuite integration, SOC 2 compliance, and real ROI metrics.
+    </p>
+
+    <!-- Search & Filter -->
+    <div class="mt-8 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+      <input id="searchInput" type="text" placeholder="Search by tool, QuickBooks, Tax, AP..."
+             class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+      <select id="categoryFilter"
+              class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <main class="max-w-6xl mx-auto px-4 pb-16">
+    <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
+    <p>Updated weekly via automated verification pipeline. Verify vendor security terms before client deployment.</p>
+  </footer>
+
+  <script>
+    const PRO_LINK = "https://your-store.lemonsqueezy.com/checkout"; // Reemplazar con tu link real
+    document.getElementById("proCtaTop").href = PRO_LINK;
+
+    let allTools = [];
+
+    async function loadTools() {
+      const res = await fetch('./tools.json');
+      allTools = await res.json();
+      populateCategories(allTools);
+      renderTools(allTools);
+    }
+
+    function populateCategories(tools) {
+      const select = document.getElementById('categoryFilter');
+      const categories = [...new Set(tools.map(t => t.category))];
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderTools(tools) {
+      const grid = document.getElementById('toolsGrid');
+      grid.innerHTML = '';
+
+      tools.forEach(tool => {
+        const locked = tool.is_pro_only;
+        const card = document.createElement('div');
+        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-medium text-emerald-400">${tool.category}</span>
+                <h2 class="text-xl font-bold text-white mt-1">${tool.name}</h2>
+              </div>
+              <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md">
+                From $${tool.starting_price_usd}/mo
+              </span>
+            </div>
+
+            <p class="mt-3 text-sm text-slate-300">${tool.summary}</p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${tool.security_compliance.map(s => `<span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">${s}</span>`).join('')}
+              ${tool.integrations.map(i => `<span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded">${i}</span>`).join('')}
+            </div>
+
+            <div class="mt-4 p-3 rounded-lg bg-slate-950 border border-slate-800/80 text-xs">
+              <span class="text-slate-400 font-semibold">ROI Benchmark: </span>
+              <span class="${locked ? 'blur-sm select-none text-slate-500' : 'text-slate-200'}">
+                ${locked ? 'Unlock Pro Database to view full ROI benchmarks & pricing tiers.' : tool.roi_metric}
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>Verified: ${tool.last_verified}</span>
+            ${locked
+              ? `<a href="${PRO_LINK}" target="_blank" class="text-emerald-400 font-semibold hover:underline">Unlock Pro Data &rarr;</a>`
+              : `<span class="text-slate-300">${tool.target_firm_size}</span>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterData() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const filtered = allTools.filter(t => {
+        const matchesCat = cat === 'ALL' || t.category === cat;
+        const blob = `${t.name} ${t.category} ${t.summary} ${t.integrations.join(' ')}`.toLowerCase();
+        return matchesCat && blob.includes(q);
+      });
+      renderTools(filtered);
+    }
+
+    document.getElementById('searchInput').addEventListener('input', filterData);
+    document.getElementById('categoryFilter').addEventListener('change', filterData);
+
+    loadTools();
+  </script>
+</body>
+</html>
