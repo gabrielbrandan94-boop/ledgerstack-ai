@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vic-ai",
+    "name": "Vic.ai",
+    "category": "Accounts Payable & Invoice Processing",
+    "target_firm_size": "Mid-size to Enterprise CPA Firms",
+    "pricing_model": "Custom / Usage-based",
+    "starting_price_usd": 400,
+    "security_compliance": ["SOC 2 Type II", "GDPR"],
+    "integrations": ["QuickBooks Online", "NetSuite", "Sage Intacct"],
+    "summary": "Autonomous invoice processing and GL coding trained on accounting data.",
+    "roi_metric": "Reduces manual AP entry time by up to 80% after training phase.",
+    "is_pro_only": false,
+    "last_verified": "2026-12-10"
+  },
+  {
+    "id": "keeper-app",
+    "name": "Keeper",
+    "category": "Month-End Close & Client Communication",
+    "target_firm_size": "Solo to Mid-size Bookkeeping & CPA Firms",
+    "pricing_model": "Per client / month",
+    "starting_price_usd": 10,
+    "security_compliance": ["SOC 2 Type II"],
+    "integrations": ["QuickBooks Online", "Xero"],
+    "summary": "Automated month-end close checklists, transaction review, and client portal.",
+    "roi_metric": "Cuts month-end close review cycles by 30-50%.",
+    "is_pro_only": false,
+    "last_verified": "2026-12-10"
+  },
+  {
+    "id": "taxgpt",
+    "name": "TaxGPT",
+    "category": "Tax Research & Memo Drafting",
+    "target_firm_size": "Tax Practitioners & CPA Firms",
+    "pricing_model": "Subscription",
+    "starting_price_usd": 49,
+    "security_compliance": ["SOC 2 Type II", "256-bit Encryption"],
+    "integrations": ["Web App", "Document Upload"],
+    "summary": "AI tax research assistant with cited IRS code references and client memo generator.",
+    "roi_metric": "Drafts complex tax research memos in minutes instead of hours.",
+    "is_pro_only": true,
+    "last_verified": "2026-12-10"
+  },
+  {
+    "id": "truewind",
+    "name": "Truewind",
+    "category": "AI Bookkeeping & Financial Close",
+    "target_firm_size": "Startup-focused Accounting Firms",
+    "pricing_model": "Subscription",
+    "starting_price_usd": 299,
+    "security_compliance": ["SOC 2 Type II"],
+    "integrations": ["QuickBooks Online", "Stripe", "Gusto", "Mercury"],
+    "summary": "Automated categorization, accrual schedules, and monthly close workflows.",
+    "roi_metric": "Accelerates monthly close for tech-enabled accounting practices.",
+    "is_pro_only": true,
+    "last_verified": "2026-12-10"
+  }
+]
