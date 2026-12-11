@@ -2,18 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ledgerstack-ai.vercel.app/</loc><lastmod>2026-12-11</lastmod><priority>1.0</priority></url>
   <url><loc>https://ledgerstack-ai.vercel.app/?tool=vic-ai</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=botkeeper</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://ledgerstack-ai.vercel.app/?tool=floqast</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=cruzoe-ai</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=leverage-tax</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://ledgerstack-ai.vercel.app/?tool=mindbridge</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=jetpack-workflow</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=trullion</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=fiscal-ai</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=document-id</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=validis</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=pilot</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://ledgerstack-ai.vercel.app/?tool=treasury-prime</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=blackline</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=appzen</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=solsten-tax</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=numeric-ai</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ledgerstack-ai.vercel.app/?tool=cpa-pilot</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=trullion</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=joi-financial</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=taxbit</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=chaser</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=docyt</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=centime</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=auditoria-ai</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ledgerstack-ai.vercel.app/?tool=dyedx</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
 </urlset>
