@@ -593,7 +593,11 @@ def upload_to_google_drive(filepath, folder_id):
     client_secret = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
     refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
 
-    if client_id and client_secret and refresh_token:
+    if client_id or client_secret or refresh_token:
+        if not (client_id and client_secret and refresh_token):
+            raise RuntimeError(
+                "Incomplete OAuth config: set GDRIVE_CLIENT_ID, GDRIVE_CLIENT_SECRET, and GDRIVE_REFRESH_TOKEN."
+            )
         creds = Credentials(
             token=None,
             refresh_token=refresh_token,
@@ -602,20 +606,52 @@ def upload_to_google_drive(filepath, folder_id):
             client_secret=client_secret,
             scopes=["https://www.googleapis.com/auth/drive"],
         )
-        auth_label = f"OAuth user ({client_id[:12]}...)"
+        print(f"Authenticating to Google Drive with OAuth user client ({client_id[:16]}...)")
     else:
         raw_creds = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
         if not raw_creds:
             print("No Google Drive credentials configured; skipping Drive sync.")
             return
         creds_info = json.loads(raw_creds)
-        auth_label = f"Service Account ({creds_info.get('client_email', '(unknown)')})"
+        print(f"Authenticating to Google Drive with Service Account ({creds_info.get('client_email', '(unknown)')})")
         creds = service_account.Credentials.from_service_account_info(
             creds_info,
             scopes=["https://www.googleapis.com/auth/drive"],
         )
 
     drive_service = build("drive", "v3", credentials=creds)
+    filename = os.path.basename(filepath)
+    media = MediaFileUpload(
+        filepath,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        resumable=True,
+    )
+
+    query = f"name = '{filename}' and '{folder_id}' in parents and trashed = false"
+    existing = drive_service.files().list(
+        q=query,
+        fields="files(id, name)",
+        includeItemsFromAllDrives=True,
+        supportsAllDrives=True,
+    ).execute().get("files", [])
+
+    if existing:
+        file_id = existing[0]["id"]
+        drive_service.files().update(
+            fileId=file_id,
+            media_body=media,
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Updated existing Google Drive file: {filename} ({file_id})")
+    else:
+        metadata = {"name": filename, "parents": [folder_id]}
+        created = drive_service.files().create(
+            body=metadata,
+            media_body=media,
+            fields="id",
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Uploaded new Google Drive file: {filename} ({created.get('id')})")
 
     try:
         folder_meta = drive_service.files().get(
