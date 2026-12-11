@@ -14,11 +14,14 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.chart import BarChart, DoughnutChart, Reference
+from openpyxl.chart.label import DataLabelList
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.formatting.rule import DataBarRule
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 DRIVE_FOLDER_ID = "1THBLNRaprL9rkN6Eqtioa-o873nx3CmB"
+
+FONT_FAMILY = "Aptos"
 
 PROMPT = """
 You are a senior accounting technology analyst advising US CPA and bookkeeping firms.
@@ -85,7 +88,7 @@ def hide_unused_bounds(ws, last_col, last_row, max_scan_cols=30, max_scan_rows=2
 
 def style_header_row(ws, row_idx, max_col):
     header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
-    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    header_font = Font(name=FONT_FAMILY, size=11, bold=True, color="FFFFFF")
     thin_side = Side(style="thin", color="1E293B")
     border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
@@ -95,10 +98,10 @@ def style_header_row(ws, row_idx, max_col):
         cell.font = header_font
         cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
         cell.border = border
-    ws.row_dimensions[row_idx].height = 30
+    ws.row_dimensions[row_idx].height = 32
 
 
-def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_width=52, line_height=15.5, pad_pt=12):
+def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_width=52, line_height=16.5, pad_pt=14):
     if col_widths:
         for col_idx, width in col_widths.items():
             ws.column_dimensions[get_column_letter(col_idx)].width = width
@@ -138,7 +141,7 @@ def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_wid
             if lines_in_cell > max_lines:
                 max_lines = lines_in_cell
 
-        current_h = ws.row_dimensions[r_idx].height or 20
+        current_h = ws.row_dimensions[r_idx].height or 22
         needed_h = max_lines * line_height + pad_pt
         if needed_h > current_h:
             ws.row_dimensions[r_idx].height = needed_h
@@ -154,11 +157,11 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     accent_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
     selector_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
 
-    banner_title_font = Font(name="Calibri", size=15, bold=True, color="FFFFFF")
-    banner_sub_font = Font(name="Calibri", size=10, italic=True, color="CBD5E1")
-    section_font = Font(name="Calibri", size=12, bold=True, color="0F172A")
-    body_font = Font(name="Calibri", size=10, color="1E293B")
-    bold_body = Font(name="Calibri", size=10, bold=True, color="0F172A")
+    banner_title_font = Font(name=FONT_FAMILY, size=15, bold=True, color="FFFFFF")
+    banner_sub_font = Font(name=FONT_FAMILY, size=10, italic=True, color="CBD5E1")
+    section_font = Font(name=FONT_FAMILY, size=12, bold=True, color="0F172A")
+    body_font = Font(name=FONT_FAMILY, size=10, color="1E293B")
+    bold_body = Font(name=FONT_FAMILY, size=10, bold=True, color="0F172A")
 
     thin_border = Border(
         left=Side(style="thin", color="E2E8F0"),
@@ -185,7 +188,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     ws_sum["B2"].font = banner_title_font
     ws_sum["B2"].fill = navy_banner
     ws_sum["B2"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws_sum.row_dimensions[2].height = 34
+    ws_sum.row_dimensions[2].height = 36
 
     ws_sum.merge_cells("B3:L3")
     ws_sum["B3"] = f"Weekly Verified Intelligence | Last Updated: {today_str} | Currency: USD"
@@ -201,19 +204,19 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         ("H", "I", "PRICE RANGE / MO", f'=TEXT(MIN(Full_Database!C2:C{last_data_row}),"$#,##0")&" – "&TEXT(MAX(Full_Database!C2:C{last_data_row}),"$#,##0")', "@", "115E59", "CCFBF1"),
     ]
     ws_sum.row_dimensions[5].height = 20
-    ws_sum.row_dimensions[6].height = 32
+    ws_sum.row_dimensions[6].height = 34
     for start_c, end_c, lbl, formula, fmt, fg_hex, bg_hex in kpi_specs:
         ws_sum.merge_cells(f"{start_c}5:{end_c}5")
         ws_sum.merge_cells(f"{start_c}6:{end_c}6")
         c_lbl = ws_sum[f"{start_c}5"]
         c_lbl.value = lbl
-        c_lbl.font = Font(name="Calibri", size=9, bold=True, color=fg_hex)
+        c_lbl.font = Font(name=FONT_FAMILY, size=9, bold=True, color=fg_hex)
         c_lbl.fill = PatternFill(start_color=bg_hex, end_color=bg_hex, fill_type="solid")
         c_lbl.alignment = Alignment(horizontal="center", vertical="center")
 
         c_val = ws_sum[f"{start_c}6"]
         c_val.value = formula
-        c_val.font = Font(name="Calibri", size=14, bold=True, color="0F172A")
+        c_val.font = Font(name=FONT_FAMILY, size=14, bold=True, color="0F172A")
         c_val.fill = white_fill
         c_val.alignment = Alignment(horizontal="center", vertical="center")
         c_val.number_format = fmt
@@ -225,7 +228,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     cat_headers = ["Category", "Tools", "Avg. $/Mo", "SOC 2"]
     for idx, text in enumerate(cat_headers, start=2):
         c = ws_sum.cell(row=9, column=idx, value=text)
-        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        c.font = Font(name=FONT_FAMILY, size=10, bold=True, color="FFFFFF")
         c.fill = emerald_banner
         c.alignment = Alignment(horizontal="center" if idx > 2 else "left", vertical="center")
         c.border = thin_border
@@ -242,7 +245,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         c_avg = ws_sum.cell(row=r, column=4, value=f'=IFERROR(AVERAGEIF(Full_Database!$B$2:$B${last_data_row}, B{r}, Full_Database!$C$2:$C${last_data_row}), 0)')
         c_soc = ws_sum.cell(row=r, column=5, value=f'=COUNTIFS(Full_Database!$B$2:$B${last_data_row}, B{r}, Full_Database!$H$2:$H${last_data_row}, "*SOC 2 Type II*")')
 
-        c_cat.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+        c_cat.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
         c_cat.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
         c_cat.border = thin_border
 
@@ -257,7 +260,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         c_cnt.number_format = "#,##0"
         c_avg.number_format = "$#,##0"
         c_soc.number_format = "#,##0"
-        ws_sum.row_dimensions[r].height = 23
+        ws_sum.row_dimensions[r].height = 24
 
     end_cat_row = start_cat_row + len(CATEGORIES) - 1
     tot_row = end_cat_row + 1
@@ -272,7 +275,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         cell.border = thin_border
         if col > 2:
             cell.alignment = Alignment(horizontal="right" if col == 4 else "center", vertical="center")
-    ws_sum.row_dimensions[tot_row].height = 25
+    ws_sum.row_dimensions[tot_row].height = 26
 
     col_chart = BarChart()
     col_chart.type = "col"
@@ -281,20 +284,22 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     col_chart.y_axis.title = "USD / Month"
     col_chart.x_axis.title = None
     col_chart.legend = None
-    col_chart.width = 20
-    col_chart.height = 11
+    col_chart.width = 21
+    col_chart.height = 11.5
+    col_chart.dataLabels = DataLabelList()
+    col_chart.dataLabels.showVal = True
     col_chart.add_data(Reference(ws_sum, min_col=4, min_row=9, max_row=end_cat_row), titles_from_data=True)
     col_chart.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
     ws_sum.add_chart(col_chart, "G8")
 
-    ws_sum.column_dimensions["B"].width = 26
+    ws_sum.column_dimensions["B"].width = 27
     ws_sum.column_dimensions["C"].width = 14
     ws_sum.column_dimensions["D"].width = 15
     ws_sum.column_dimensions["E"].width = 14
     ws_sum.column_dimensions["F"].width = 14
     hide_unused_bounds(ws_sum, last_col=12, last_row=22)
 
-    # 2. TOOL INSPECTOR
+    # 2. TOOL INSPECTOR (Second tab with dropdown menu)
     ws_insp = wb.create_sheet(title="Tool_Inspector")
     ws_insp.views.sheetView[0].showGridLines = False
 
@@ -303,17 +308,17 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     ws_insp["B2"].font = banner_title_font
     ws_insp["B2"].fill = navy_banner
     ws_insp["B2"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws_insp.row_dimensions[2].height = 34
+    ws_insp.row_dimensions[2].height = 36
 
     ws_insp.merge_cells("B3:D3")
-    ws_insp["B3"] = "Select a software tool from the dropdown below to inspect its complete CPA profile."
+    ws_insp["B3"] = "Click the highlighted dropdown cell below to select any tool (e.g., Vic.ai or FloQast)."
     ws_insp["B3"].font = banner_sub_font
     ws_insp["B3"].fill = navy_banner
     ws_insp["B3"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws_insp.row_dimensions[3].height = 22
 
-    ws_insp["B5"] = "Selected Software"
-    ws_insp["B5"].font = Font(name="Calibri", size=11, bold=True, color="065F46")
+    ws_insp["B5"] = "Select Software ▼"
+    ws_insp["B5"].font = Font(name=FONT_FAMILY, size=11, bold=True, color="065F46")
     ws_insp["B5"].fill = accent_fill
     ws_insp["B5"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws_insp["B5"].border = thin_border
@@ -321,22 +326,23 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     ws_insp.merge_cells("C5:D5")
     default_tool = tools[0]["name"] if tools else ""
     ws_insp["C5"] = default_tool
-    ws_insp["C5"].font = Font(name="Calibri", size=12, bold=True, color="0F172A")
+    ws_insp["C5"].font = Font(name=FONT_FAMILY, size=12, bold=True, color="0F172A")
     ws_insp["C5"].fill = selector_fill
     ws_insp["C5"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws_insp["C5"].border = selector_border
     ws_insp["D5"].border = selector_border
-    ws_insp.row_dimensions[5].height = 30
+    ws_insp.row_dimensions[5].height = 32
 
     dv = DataValidation(
         type="list",
         formula1=f"=Full_Database!$A$2:$A${last_data_row}",
         allow_blank=False,
+        showDropDown=False,
     )
-    dv.promptTitle = "Select Tool"
-    dv.prompt = "Choose a tool (e.g., Vic.ai or FloQast) to inspect its profile."
+    dv.promptTitle = "Software Selector"
+    dv.prompt = "Select a platform from the dropdown list to load its CPA brief."
     ws_insp.add_data_validation(dv)
-    dv.add(ws_insp["C5"])
+    dv.add("C5:D5")
 
     inspector_fields = [
         ("Category", 2, "@"),
@@ -382,8 +388,8 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         else:
             val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
 
-    insp_widths = {2: 32, 3: 42, 4: 42}
-    fit_columns_and_rows(ws_insp, start_row=7, col_widths=insp_widths, line_height=16, pad_pt=14)
+    insp_widths = {2: 34, 3: 44, 4: 44}
+    fit_columns_and_rows(ws_insp, start_row=7, col_widths=insp_widths, line_height=17, pad_pt=16)
     hide_unused_bounds(ws_insp, last_col=4, last_row=20)
 
     # 3. FULL DATABASE
@@ -429,16 +435,16 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
-                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
             elif col == 3:
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
     full_widths = {
-        1: 22, 2: 24, 3: 18, 4: 32, 5: 34, 6: 48,
-        7: 34, 8: 28, 9: 46, 10: 28, 11: 38, 12: 24, 13: 15
+        1: 24, 2: 25, 3: 19, 4: 34, 5: 36, 6: 50,
+        7: 36, 8: 30, 9: 48, 10: 30, 11: 40, 12: 26, 13: 16
     }
-    fit_columns_and_rows(ws_full, start_row=2, col_widths=full_widths, line_height=15.5, pad_pt=14)
+    fit_columns_and_rows(ws_full, start_row=2, col_widths=full_widths, line_height=16.5, pad_pt=16)
     ws_full.conditional_formatting.add(
         f"C2:C{last_data_row}",
         DataBarRule(start_type="min", end_type="max", color="10B981", showValue=True),
@@ -477,20 +483,23 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
-                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
 
-    comp_widths = {1: 22, 2: 24, 3: 30, 4: 48, 5: 36, 6: 30}
-    fit_columns_and_rows(ws_comp, start_row=2, col_widths=comp_widths, line_height=15.5, pad_pt=14)
+    comp_widths = {1: 24, 2: 25, 3: 32, 4: 50, 5: 38, 6: 32}
+    fit_columns_and_rows(ws_comp, start_row=2, col_widths=comp_widths, line_height=16.5, pad_pt=16)
 
     doughnut = DoughnutChart()
     doughnut.title = "Tools Mix by Accounting Category"
     doughnut.style = 10
-    doughnut.width = 17
-    doughnut.height = 11
+    doughnut.width = 19
+    doughnut.height = 12
+    doughnut.dataLabels = DataLabelList()
+    doughnut.dataLabels.showPercent = True
+    doughnut.dataLabels.showCatName = True
     doughnut.add_data(Reference(ws_sum, min_col=3, min_row=9, max_row=end_cat_row), titles_from_data=True)
     doughnut.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
     ws_comp.add_chart(doughnut, f"A{last_data_row + 2}")
-    hide_unused_bounds(ws_comp, last_col=len(comp_headers), last_row=last_data_row + 24)
+    hide_unused_bounds(ws_comp, last_col=len(comp_headers), last_row=last_data_row + 25)
 
     # 5. PRICING & ROI BENCHMARKS + HORIZONTAL BAR CHART
     ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
@@ -525,13 +534,13 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
-                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
             elif col == 3:
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
-    roi_widths = {1: 22, 2: 24, 3: 18, 4: 34, 5: 36, 6: 40, 7: 26}
-    fit_columns_and_rows(ws_roi, start_row=2, col_widths=roi_widths, line_height=15.5, pad_pt=14)
+    roi_widths = {1: 24, 2: 25, 3: 19, 4: 36, 5: 38, 6: 42, 7: 28}
+    fit_columns_and_rows(ws_roi, start_row=2, col_widths=roi_widths, line_height=16.5, pad_pt=16)
 
     bar_h = BarChart()
     bar_h.type = "bar"
@@ -540,12 +549,14 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     bar_h.x_axis.title = "USD / Month"
     bar_h.y_axis.title = None
     bar_h.legend = None
-    bar_h.width = 21
-    bar_h.height = 12
+    bar_h.width = 22
+    bar_h.height = 13
+    bar_h.dataLabels = DataLabelList()
+    bar_h.dataLabels.showVal = True
     bar_h.add_data(Reference(ws_roi, min_col=3, min_row=1, max_row=last_data_row), titles_from_data=True)
     bar_h.set_categories(Reference(ws_roi, min_col=1, min_row=2, max_row=last_data_row))
     ws_roi.add_chart(bar_h, f"A{last_data_row + 2}")
-    hide_unused_bounds(ws_roi, last_col=len(roi_headers), last_row=last_data_row + 28)
+    hide_unused_bounds(ws_roi, last_col=len(roi_headers), last_row=last_data_row + 29)
 
     wb.save(filename)
 
@@ -626,31 +637,3 @@ def main():
 
     csv_fields = [
         "name", "category", "starting_price_usd", "pricing_model", "hidden_costs",
-        "summary", "integrations", "security_compliance", "ai_data_privacy",
-        "implementation_time", "roi_metric", "target_firm_size", "last_verified"
-    ]
-    with open("pro_database.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=csv_fields)
-        writer.writeheader()
-        for t in tools:
-            row = {k: t.get(k, "") for k in csv_fields}
-            row["integrations"] = ", ".join(t.get("integrations", []))
-            row["security_compliance"] = ", ".join(t.get("security_compliance", []))
-            writer.writerow(row)
-
-    xlsx_file = "LedgerStack_AI_Pro_Database.xlsx"
-    build_excel_workbook(tools, today, xlsx_file)
-    upload_to_google_drive(xlsx_file, DRIVE_FOLDER_ID)
-
-    base_url = "https://ledgerstack-ai.vercel.app"
-    urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
-    for t in tools:
-        urls.append(f"  <url><loc>{base_url}/?tool={t['slug']}</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>")
-
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
-    with open("sitemap.xml", "w", encoding="utf-8") as f:
-        f.write(sitemap)
-
-
-if __name__ == "__main__":
-    main()
