@@ -1,8 +1,10 @@
 import os
 import json
 import csv
+import time
 from datetime import datetime, timezone
 from google import genai
+from google.genai import errors
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -41,6 +43,21 @@ CATEGORIES = [
     "Audit & Compliance",
     "FP&A & Advisory",
 ]
+
+
+def generate_with_retry(prompt, model="gemini-3.5-flash-lite", max_attempts=5):
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return client.models.generate_content(
+                model=model,
+                contents=prompt,
+            )
+        except errors.ServerError as exc:
+            if attempt == max_attempts:
+                raise
+            wait_seconds = 10 * attempt
+            print(f"Attempt {attempt} hit temporary server load ({exc}). Retrying in {wait_seconds}s...")
+            time.sleep(wait_seconds)
 
 
 def style_header_row(ws, row_idx, max_col):
@@ -97,7 +114,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         bottom=Side(style="medium", color="D97706"),
     )
 
-    # 1. EXECUTIVE SUMMARY
     ws_sum = wb.active
     ws_sum.title = "Executive_Summary"
     ws_sum.views.sheetView[0].showGridLines = True
@@ -203,7 +219,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     chart.set_categories(cats_ref)
     ws_sum.add_chart(chart, "G5")
 
-    # 2. TOOL INSPECTOR (SINGLE-TOOL VIEW WITH DROPDOWN)
     ws_insp = wb.create_sheet(title="Tool_Inspector")
     ws_insp.views.sheetView[0].showGridLines = True
 
@@ -236,7 +251,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     ws_insp.add_data_validation(dv)
     dv.add(ws_insp["C5"])
 
-    # Maps Inspector rows to Full_Database columns (A=1..M=13)
     inspector_fields = [
         ("Category", 2, "@", 24),
         ("Starting Price (USD/mo)", 3, "$#,##0", 24),
@@ -277,7 +291,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
         ws_insp.row_dimensions[idx].height = row_h
 
-    # 3. FULL DATABASE
     ws_full = wb.create_sheet(title="Full_Database")
     ws_full.views.sheetView[0].showGridLines = True
     full_headers = [
@@ -320,7 +333,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
-    # 4. COMPLIANCE & ERP MATRIX
     ws_comp = wb.create_sheet(title="Compliance_&_ERP_Matrix")
     ws_comp.views.sheetView[0].showGridLines = True
     comp_headers = [
@@ -350,7 +362,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
 
-    # 5. PRICING & ROI BENCHMARKS
     ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
     ws_roi.views.sheetView[0].showGridLines = True
     roi_headers = [
@@ -395,10 +406,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
 def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=PROMPT
-    )
+    response = generate_with_retry(PROMPT, model="gemini-3.5-flash-lite", max_attempts=5)
     raw = response.text.strip().removeprefix("```json").removesuffix("```").strip()
     tools = json.loads(raw)
 
