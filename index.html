@@ -14,7 +14,7 @@
   <header class="border-b border-slate-800 bg-slate-900/70 sticky top-0 z-10 backdrop-blur">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <span class="text-xl font-bold tracking-tight text-emerald-400">LedgerStack AI</span>
+        <a href="/" class="text-xl font-bold tracking-tight text-emerald-400">LedgerStack AI</a>
         <span class="ml-2 text-xs uppercase tracking-wider bg-slate-800 text-slate-300 px-2 py-0.5 rounded">CPA Edition</span>
       </div>
       <button onclick="openProCheckout()"
@@ -24,8 +24,16 @@
     </div>
   </header>
 
+  <!-- Single Tool Detail Banner (when ?tool=slug is present) -->
+  <section id="toolDetailSection" class="hidden max-w-4xl mx-auto px-4 pt-10 pb-4">
+    <div id="toolDetailCard" class="bg-slate-900 border border-emerald-500/50 rounded-2xl p-6 md:p-8"></div>
+    <div class="mt-3 text-right">
+      <a href="/" class="text-xs text-slate-400 hover:text-emerald-400 underline">← View all audited tools</a>
+    </div>
+  </section>
+
   <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-4 pt-12 pb-8 text-center">
+  <section id="heroSection" class="max-w-6xl mx-auto px-4 pt-12 pb-8 text-center">
     <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
       Verified AI Stack & Automation Workflows for Accounting Firms
     </h1>
@@ -55,7 +63,7 @@
       <span class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Pro Membership</span>
       <h2 class="text-2xl md:text-3xl font-bold text-white mt-2">LedgerStack AI Pro Database</h2>
       <p class="text-slate-400 text-sm mt-2 max-w-xl mx-auto">
-        Full downloadable CSV database of verified accounting AI software, unredacted ROI benchmarks, security compliance notes, and automated weekly updates.
+        Multi-tab intelligence workbook & CSV/Google Sheets dataset with Executive Summary, Tool Inspector, security & data-privacy notes, pricing models, ROI benchmarks, and weekly automated updates.
       </p>
       <div class="mt-6">
         <span class="text-4xl font-extrabold text-white">$19</span>
@@ -108,18 +116,75 @@
 
     let allTools = [];
 
+    function renderSelectedTool(tools) {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("tool");
+      if (!slug) return;
+
+      const tool = tools.find(t => t.slug === slug);
+      if (!tool) return;
+
+      document.title = `${tool.name} for CPA Firms — LedgerStack AI`;
+      const section = document.getElementById("toolDetailSection");
+      const card = document.getElementById("toolDetailCard");
+      section.classList.remove("hidden");
+
+      const locked = Boolean(tool.is_pro_only);
+      card.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">${tool.category}</span>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">${tool.name}</h1>
+          </div>
+          <span class="text-sm bg-slate-800 text-emerald-300 px-3 py-1.5 rounded-lg font-semibold">
+            From $${tool.starting_price_usd}/mo
+          </span>
+        </div>
+
+        <p class="mt-4 text-sm md:text-base text-slate-300 leading-relaxed">${tool.summary}</p>
+
+        <div class="mt-5 flex flex-wrap gap-2">
+          ${(tool.security_compliance || []).map(s => `<span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-1 rounded">${s}</span>`).join("")}
+          ${(tool.integrations || []).map(i => `<span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded">${i}</span>`).join("")}
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-slate-400 font-semibold">Pricing Model & Implementation</div>
+            <div class="text-slate-200 mt-1">${tool.pricing_model || "Contact vendor"}</div>
+            <div class="text-slate-400 mt-2">Setup: <span class="text-slate-200">${tool.implementation_time || "Varies"}</span></div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-slate-400 font-semibold">Reported ROI Benchmark</div>
+            <div class="mt-1 ${locked ? "blur-sm select-none text-slate-500" : "text-emerald-300 font-medium"}">
+              ${locked ? "Unlock Pro Database to view full ROI benchmarks, hidden costs, and AI privacy audit." : (tool.roi_metric || "Verified efficiency gains")}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800">
+          <span class="text-xs text-slate-400">Target: ${tool.target_firm_size || "CPA Firms"} · Verified ${tool.last_verified}</span>
+          <button onclick="openProCheckout()"
+                  class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-lg transition cursor-pointer">
+            Get Full Workbook & Privacy Audit ($19/mo)
+          </button>
+        </div>
+      `;
+    }
+
     async function loadTools() {
-      const res = await fetch('./tools.json');
+      const res = await fetch("./tools.json");
       allTools = await res.json();
       populateCategories(allTools);
+      renderSelectedTool(allTools);
       renderTools(allTools);
     }
 
     function populateCategories(tools) {
-      const select = document.getElementById('categoryFilter');
+      const select = document.getElementById("categoryFilter");
       const categories = [...new Set(tools.map(t => t.category))];
       categories.forEach(cat => {
-        const opt = document.createElement('option');
+        const opt = document.createElement("option");
         opt.value = cat;
         opt.textContent = cat;
         select.appendChild(opt);
@@ -127,12 +192,12 @@
     }
 
     function renderTools(tools) {
-      const grid = document.getElementById('toolsGrid');
-      grid.innerHTML = '';
+      const grid = document.getElementById("toolsGrid");
+      grid.innerHTML = "";
 
       tools.forEach(tool => {
-        const locked = tool.is_pro_only;
-        const card = document.createElement('div');
+        const locked = Boolean(tool.is_pro_only);
+        const card = document.createElement("div");
         card.className = "bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between";
 
         card.innerHTML = `
@@ -140,7 +205,9 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <span class="text-xs font-medium text-emerald-400">${tool.category}</span>
-                <h2 class="text-xl font-bold text-white mt-1">${tool.name}</h2>
+                <h2 class="text-xl font-bold text-white mt-1">
+                  <a href="/?tool=${encodeURIComponent(tool.slug)}" class="hover:text-emerald-400 transition">${tool.name}</a>
+                </h2>
               </div>
               <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md">
                 From $${tool.starting_price_usd}/mo
@@ -150,14 +217,14 @@
             <p class="mt-3 text-sm text-slate-300">${tool.summary}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
-              ${tool.security_compliance.map(s => `<span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">${s}</span>`).join('')}
-              ${tool.integrations.map(i => `<span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded">${i}</span>`).join('')}
+              ${(tool.security_compliance || []).map(s => `<span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">${s}</span>`).join("")}
+              ${(tool.integrations || []).map(i => `<span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded">${i}</span>`).join("")}
             </div>
 
             <div class="mt-4 p-3 rounded-lg bg-slate-950 border border-slate-800/80 text-xs">
               <span class="text-slate-400 font-semibold">ROI Benchmark: </span>
-              <span class="${locked ? 'blur-sm select-none text-slate-500' : 'text-slate-200'}">
-                ${locked ? 'Unlock Pro Database to view full ROI benchmarks & pricing tiers.' : tool.roi_metric}
+              <span class="${locked ? "blur-sm select-none text-slate-500" : "text-slate-200"}">
+                ${locked ? "Unlock Pro Database to view full ROI benchmarks & pricing tiers." : tool.roi_metric}
               </span>
             </div>
           </div>
@@ -166,7 +233,7 @@
             <span>Verified: ${tool.last_verified}</span>
             ${locked
               ? `<button onclick="openProCheckout()" class="text-emerald-400 font-semibold hover:underline cursor-pointer">Unlock Pro Data &rarr;</button>`
-              : `<span class="text-slate-300">${tool.target_firm_size}</span>`
+              : `<a href="/?tool=${encodeURIComponent(tool.slug)}" class="text-slate-300 hover:text-emerald-400">Details &rarr;</a>`
             }
           </div>
         `;
@@ -175,18 +242,18 @@
     }
 
     function filterData() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const cat = document.getElementById('categoryFilter').value;
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
       const filtered = allTools.filter(t => {
-        const matchesCat = cat === 'ALL' || t.category === cat;
-        const blob = `${t.name} ${t.category} ${t.summary} ${t.integrations.join(' ')}`.toLowerCase();
+        const matchesCat = cat === "ALL" || t.category === cat;
+        const blob = `${t.name} ${t.category} ${t.summary} ${(t.integrations || []).join(" ")}`.toLowerCase();
         return matchesCat && blob.includes(q);
       });
       renderTools(filtered);
     }
 
-    document.getElementById('searchInput').addEventListener('input', filterData);
-    document.getElementById('categoryFilter').addEventListener('change', filterData);
+    document.getElementById("searchInput").addEventListener("input", filterData);
+    document.getElementById("categoryFilter").addEventListener("change", filterData);
 
     loadTools();
   </script>
