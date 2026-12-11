@@ -1,168 +1,298 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="pkSONDUwJh7HMfEJyVtvDFNFbh3zF032p5ISnrSUBm4" />
   <title>LedgerStack AI — CPA & Accounting AI Intelligence Directory</title>
-  <meta name="description" content="Audit-ready AI software directory for CPA and accounting firms. Compare ERP integrations, SOC 2 compliance, AI data-privacy policies, pricing models, and ROI benchmarks." />
+  <meta name="description" content="Audit-ready AI software intelligence for CPA, bookkeeping, and advisory firms. Compare ERP integrations, SOC 2 compliance, AI data-training policies, pricing models, and ROI benchmarks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#060911',
+            surface: '#0d1322',
+            surfaceElev: '#131c31',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060911;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.08), transparent 35%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.82) 0%, rgba(13, 19, 34, 0.92) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Top Announcement Strip -->
-  <div class="bg-emerald-950/70 border-b border-emerald-800/40 text-emerald-200 text-xs py-2 px-4 text-center">
-    Weekly Automated CPA Intelligence · Multi-tab Excel &amp; Google Sheets Workbook Included in Pro ($19/mo)
+  <!-- Top Intelligence Bar -->
+  <div class="border-b border-emerald-500/15 bg-emerald-950/30 text-emerald-200/90 text-xs py-2 px-4 text-center tracking-wide">
+    <span class="inline-flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      Autonomous Weekly Audit Pipeline · Multi-Tab Pro Workbook &amp; Google Sheets Included ($19/mo)
+    </span>
   </div>
 
-  <!-- Header -->
-  <header class="border-b border-slate-800/90 bg-slate-950/85 sticky top-0 z-20 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm">LS</span>
-          <span class="text-xl font-bold tracking-tight text-white">LedgerStack <span class="text-emerald-400">AI</span></span>
-        </a>
-        <span class="hidden sm:inline-block text-[11px] uppercase tracking-wider bg-slate-900 border border-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">CPA Stack Intel</span>
-      </div>
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          LS
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-lg tracking-tight text-white leading-none">
+            LedgerStack <span class="text-emerald-400">AI</span>
+          </div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
+            CPA Firm Intelligence
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-slate-300">
+        <a href="#directory" class="hover:text-emerald-400 transition-colors">Audited Stack</a>
+        <a href="#methodology" class="hover:text-emerald-400 transition-colors">Audit Criteria</a>
+        <a href="#pricing" class="hover:text-emerald-400 transition-colors">Pro Workbook</a>
+      </nav>
 
       <div class="flex items-center gap-3">
-        <a href="#pricing" class="hidden md:inline-block text-xs font-medium text-slate-300 hover:text-white transition">Pro Workbook</a>
         <button onclick="openProCheckout()"
-           class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition cursor-pointer shadow-sm shadow-emerald-500/20">
-          Unlock Pro Database · $19/mo
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-md shadow-emerald-500/20 hover:shadow-emerald-400/30 cursor-pointer">
+          Unlock Pro · $19/mo
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Single Tool Detail View (when ?tool=slug is present) -->
-  <section id="toolDetailSection" class="hidden max-w-4xl mx-auto px-4 pt-10 pb-4">
-    <div id="toolDetailCard" class="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-6 md:p-8 shadow-xl"></div>
-    <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
-      <span>Direct tool intelligence view</span>
-      <a href="/" class="hover:text-emerald-400 underline">← Back to full directory</a>
+  <!-- Single Tool Detail Spotlight (?tool=slug) -->
+  <section id="toolDetailSection" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-2">
+    <div id="toolDetailCard" class="glass-card border border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
+    <div class="mt-3 flex items-center justify-between text-xs text-slate-400 px-1">
+      <span>Direct intelligence brief</span>
+      <a href="/" class="text-emerald-400 hover:text-emerald-300 font-medium underline underline-offset-4">← Return to full catalog</a>
     </div>
   </section>
 
-  <!-- Hero & Live Stats -->
-  <section id="heroSection" class="max-w-6xl mx-auto px-4 pt-12 pb-8">
-    <div class="text-center max-w-3xl mx-auto">
-      <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 text-slate-300 text-xs px-3 py-1 rounded-full mb-4">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        Built for Managing Partners, Controllers &amp; Firm Ops
+  <!-- Hero Section -->
+  <section id="heroSection" class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-10">
+    <div class="text-center max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surfaceElev border border-slate-700/70 text-xs font-medium text-slate-300 mb-6">
+        <span class="text-emerald-400 font-semibold">2026 CPA EDITION</span>
+        <span class="text-slate-600">•</span>
+        <span>Security, ERP &amp; ROI Vetted for Accounting Practices</span>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-        Cut Through AI Hype with <span class="text-emerald-400">Audit-Ready</span> Accounting Software Data
+
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+        Institutional AI Intelligence for <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">Modern CPA Firms</span>
       </h1>
-      <p class="mt-4 text-slate-400 text-base md:text-lg leading-relaxed">
-        Evaluate accounting AI tools by real ERP compatibility, SOC 2 compliance, client data-training guardrails, implementation effort, and verified ROI benchmarks.
+
+      <p class="mt-5 text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+        Stop gambling client confidentiality on unvetted AI wrappers. Benchmark tools across SOC 2 Type II readiness, LLM data-training exclusions, ERP integrations, onboarding friction, and verified ROI.
       </p>
-    </div>
 
-    <!-- Live KPI Strip -->
-    <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-center">
-        <div id="statToolsCount" class="text-2xl font-extrabold text-white">—</div>
-        <div class="text-xs text-slate-400 mt-0.5">Audited Accounting Tools</div>
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-center">
-        <div id="statSoc2Rate" class="text-2xl font-extrabold text-emerald-400">—</div>
-        <div class="text-xs text-slate-400 mt-0.5">SOC 2 Type II Listed</div>
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-center">
-        <div id="statAvgPrice" class="text-2xl font-extrabold text-amber-300">—</div>
-        <div class="text-xs text-slate-400 mt-0.5">Avg. Starting Price / Mo</div>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+        <button onclick="openProCheckout()"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg shadow-emerald-500/25 cursor-pointer">
+          Get Multi-Tab Pro Workbook ($19/mo)
+        </button>
+        <a href="#directory"
+          class="bg-surfaceElev hover:bg-slate-800 border border-slate-700/80 text-white font-semibold text-sm px-6 py-3.5 rounded-xl transition-all">
+          Explore Audited Tools
+        </a>
       </div>
     </div>
 
-    <!-- Search, Category, Quick Pill & Sort Controls -->
-    <div class="mt-8 bg-slate-900/70 border border-slate-800/90 rounded-2xl p-4 space-y-4">
-      <div class="flex flex-col md:flex-row gap-3">
-        <input id="searchInput" type="text" placeholder="Search by tool, QuickBooks, NetSuite, Tax, Close, Audit..."
-               class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-        <select id="categoryFilter"
-                class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
-          <option value="ALL">All Categories</option>
-        </select>
-        <select id="sortSelect"
-                class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
-          <option value="default">Sort: Featured</option>
-          <option value="name-asc">Name (A–Z)</option>
-          <option value="price-asc">Starting Price (Low → High)</option>
-          <option value="price-desc">Starting Price (High → Low)</option>
-        </select>
+    <!-- Live KPI Bar -->
+    <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
+        <div id="statToolsCount" class="font-display text-3xl font-extrabold text-white">—</div>
+        <div class="text-xs font-medium text-slate-400 mt-1">Audited Accounting Platforms</div>
+      </div>
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
+        <div id="statSoc2Rate" class="font-display text-3xl font-extrabold text-emerald-400">—</div>
+        <div class="text-xs font-medium text-slate-400 mt-1">SOC 2 Type II Verified</div>
+      </div>
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
+        <div id="statAvgPrice" class="font-display text-3xl font-extrabold text-amber-300">—</div>
+        <div class="text-xs font-medium text-slate-400 mt-1">Avg. Entry Price / Month</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Directory Grid -->
+  <main id="directory" class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="glass-card border border-slate-800/90 rounded-2xl p-4 sm:p-5 mb-8 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6 relative">
+          <input id="searchInput" type="text" placeholder="Search software, QuickBooks, NetSuite, Tax, Close, Audit..."
+            class="w-full bg-obsidian/90 border border-slate-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-colors" />
+        </div>
+        <div class="md:col-span-3">
+          <select id="categoryFilter"
+            class="w-full bg-obsidian/90 border border-slate-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors cursor-pointer">
+            <option value="ALL">All Accounting Functions</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="sortSelect"
+            class="w-full bg-obsidian/90 border border-slate-800 focus:border-emerald-400 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors cursor-pointer">
+            <option value="default">Sort: Curated Order</option>
+            <option value="name-asc">Name (A → Z)</option>
+            <option value="price-asc">Starting Price (Low → High)</option>
+            <option value="price-desc">Starting Price (High → Low)</option>
+          </select>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" data-quick="ALL"
-                  class="quick-pill bg-emerald-500 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
-            All Tools
+            class="quick-pill bg-emerald-500 text-slate-950 font-semibold text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+            All Platforms
           </button>
           <button type="button" data-quick="SOC2"
-                  class="quick-pill bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
+            class="quick-pill bg-surfaceElev hover:bg-slate-800 text-slate-300 font-medium text-xs px-3.5 py-1.5 rounded-lg border border-slate-700/60 transition cursor-pointer">
             SOC 2 Type II Only
           </button>
           <button type="button" data-quick="FREE_ROI"
-                  class="quick-pill bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
-            Unlocked ROI Preview
+            class="quick-pill bg-surfaceElev hover:bg-slate-800 text-slate-300 font-medium text-xs px-3.5 py-1.5 rounded-lg border border-slate-700/60 transition cursor-pointer">
+            Open ROI Benchmarks
           </button>
         </div>
-        <div id="resultsCounter" class="text-xs text-slate-400"></div>
+        <div id="resultsCounter" class="text-xs font-medium text-slate-400"></div>
+      </div>
+    </div>
+
+    <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Audit Methodology Section -->
+  <section id="methodology" class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="mb-8 max-w-2xl">
+      <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Evaluation Framework</span>
+      <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">
+        What Every Platform Is Audited Against
+      </h2>
+      <p class="text-slate-400 text-sm mt-2">
+        Designed around partner-level risk committees and practice operations workflows.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-sm flex items-center justify-center mb-4">01</div>
+        <h3 class="font-display font-bold text-white text-base">Client Data Guardrails</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Explicit documentation of zero-training guarantees so client tax, audit, and ledger records never leak into public LLM weights.
+        </p>
+      </div>
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
+        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold text-sm flex items-center justify-center mb-4">02</div>
+        <h3 class="font-display font-bold text-white text-base">ERP &amp; Ledger Fit</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Verified two-way sync and workflow depth across QuickBooks Online, NetSuite, Xero, Sage Intacct, and practice suites.
+        </p>
+      </div>
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
+        <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-sm flex items-center justify-center mb-4">03</div>
+        <h3 class="font-display font-bold text-white text-base">True Total Cost</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Entry monthly pricing paired with onboarding fees, seat minimums, and implementation timelines before you commit budget.
+        </p>
+      </div>
+      <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
+        <div class="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-bold text-sm flex items-center justify-center mb-4">04</div>
+        <h3 class="font-display font-bold text-white text-base">Measured ROI</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Practical benchmarks on close-cycle compression, AP touchless rates, and preparer hours saved per engagement.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- Directory Grid -->
-  <main class="max-w-6xl mx-auto px-4 pb-16">
-    <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-  </main>
-
-  <!-- Pro Membership Value Section -->
-  <section id="pricing" class="max-w-5xl mx-auto px-4 pb-20">
-    <div class="bg-gradient-to-b from-slate-900 to-slate-900/70 border border-emerald-500/40 rounded-2xl p-8 md:p-10">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-        <div class="lg:col-span-2 space-y-4">
-          <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">LedgerStack AI Pro · Weekly Intelligence</span>
-          <h2 class="text-2xl md:text-3xl font-extrabold text-white">
-            Decision-Ready Workbook for Accounting &amp; CPA Leaders
+  <!-- Pro Membership Section -->
+  <section id="pricing" class="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+    <div class="glass-card border border-emerald-500/40 rounded-3xl p-8 sm:p-10 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400">
+            LedgerStack AI Pro Membership
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            The Complete CPA AI Intelligence Workbook
           </h2>
-          <p class="text-slate-400 text-sm leading-relaxed">
-            Skip hours of vendor sales calls. Get instant access to our multi-tab Excel &amp; Google Sheets workbook and CSV database, updated automatically every week.
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Built for managing partners, IT leads, and controllers who want structured comparisons, interactive lookup views, visual charts, and weekly automated refreshes in Google Sheets &amp; Excel.
           </p>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200 pt-1">
-            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Executive Summary &amp; multi-chart benchmarks</li>
-            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Interactive Single-Tool Inspector dropdown</li>
-            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> SOC 2, AI data-training &amp; ERP matrix</li>
-            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Pricing models, hidden fees &amp; ROI metrics</li>
-          </ul>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-slate-200">
+            <div class="bg-obsidian/70 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span>Executive KPIs &amp; Category Charts</span>
+            </div>
+            <div class="bg-obsidian/70 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span>Dropdown Single-Tool Inspector</span>
+            </div>
+            <div class="bg-obsidian/70 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span>Compliance, Privacy &amp; ERP Matrix</span>
+            </div>
+            <div class="bg-obsidian/70 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span>Pricing Tiers, Hidden Costs &amp; ROI</span>
+            </div>
+          </div>
         </div>
 
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Firm Intelligence Access</div>
-          <div>
-            <span class="text-4xl font-extrabold text-white">$19</span>
-            <span class="text-slate-400 text-sm">/ month</span>
+        <div class="lg:col-span-5 bg-obsidian/90 border border-slate-800 rounded-2xl p-7 text-center space-y-5">
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Pro Database Subscription</div>
+          <div class="flex items-baseline justify-center gap-1.5">
+            <span class="font-display text-5xl font-extrabold text-white">$19</span>
+            <span class="text-slate-400 text-sm font-medium">/ month</span>
           </div>
-          <p class="text-xs text-slate-400">Instant Google Drive &amp; Sheets access · Cancel anytime via Paddle</p>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Instant access to the live Google Sheets &amp; Excel workbook plus weekly automated updates. Cancel anytime.
+          </p>
           <button onclick="openProCheckout()"
-             class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
-            Unlock Full Database
+            class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3.5 px-5 rounded-xl transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
+            Subscribe Now — Instant Access
           </button>
+          <div class="text-[11px] text-slate-500">Secured by Paddle · Automated Drive Delivery</div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800/90 py-8 px-4 text-center text-xs text-slate-500 space-y-3">
-    <p>Updated weekly via automated verification pipeline. Always validate vendor security &amp; engagement terms prior to client deployment.</p>
-    <div class="flex justify-center gap-6 text-slate-400">
-      <a href="/terms.html" class="hover:text-white underline">Terms of Service</a>
-      <a href="/privacy.html" class="hover:text-white underline">Privacy Policy</a>
-      <a href="/refund.html" class="hover:text-white underline">Refund Policy</a>
+  <footer class="border-t border-slate-800/90 bg-obsidian py-10 px-4 sm:px-6 text-center text-xs text-slate-500 space-y-4">
+    <p class="max-w-2xl mx-auto leading-relaxed">
+      Updated weekly via automated verification pipeline. Always perform independent vendor due diligence and review client engagement agreements prior to production deployment.
+    </p>
+    <div class="flex flex-wrap justify-center gap-6 text-slate-400 font-medium">
+      <a href="/terms.html" class="hover:text-white underline underline-offset-4">Terms of Service</a>
+      <a href="/privacy.html" class="hover:text-white underline underline-offset-4">Privacy Policy</a>
+      <a href="/refund.html" class="hover:text-white underline underline-offset-4">Refund Policy</a>
     </div>
     <p class="text-slate-600">&copy; 2026 LedgerStack AI. All rights reserved.</p>
   </footer>
@@ -195,6 +325,14 @@
     let allTools = [];
     let quickMode = "ALL";
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderStats(tools) {
       const count = tools.length;
       const soc2Count = tools.filter(t => (t.security_compliance || []).join(" ").toLowerCase().includes("soc 2")).length;
@@ -216,7 +354,7 @@
       const tool = tools.find(t => t.slug === slug);
       if (!tool) return;
 
-      document.title = `${tool.name} — LedgerStack AI CPA Directory`;
+      document.title = `${escapeHtml(tool.name)} — LedgerStack AI CPA Directory`;
       const section = document.getElementById("toolDetailSection");
       const card = document.getElementById("toolDetailCard");
       section.classList.remove("hidden");
@@ -225,47 +363,47 @@
       card.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">${tool.category}</span>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">${tool.name}</h1>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">${escapeHtml(tool.category)}</span>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">${escapeHtml(tool.name)}</h1>
           </div>
-          <span class="text-sm bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-bold">
-            From $${tool.starting_price_usd}/mo
-          </span>
+          <div class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-xl text-sm font-bold">
+            From $${Number(tool.starting_price_usd) || 0}/mo
+          </div>
         </div>
 
-        <p class="mt-4 text-sm md:text-base text-slate-300 leading-relaxed">${tool.summary}</p>
+        <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">${escapeHtml(tool.summary)}</p>
 
         <div class="mt-5 flex flex-wrap gap-2">
-          ${(tool.security_compliance || []).map(s => `<span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2.5 py-1 rounded-md">${s}</span>`).join("")}
-          ${(tool.integrations || []).map(i => `<span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md">${i}</span>`).join("")}
+          ${(tool.security_compliance || []).map(s => `<span class="text-xs font-medium bg-emerald-950/90 text-emerald-300 border border-emerald-700/50 px-3 py-1 rounded-lg">${escapeHtml(s)}</span>`).join("")}
+          ${(tool.integrations || []).map(i => `<span class="text-xs font-medium bg-surfaceElev text-slate-200 border border-slate-700/70 px-3 py-1 rounded-lg">${escapeHtml(i)}</span>`).join("")}
         </div>
 
-        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-            <div class="text-emerald-400 font-bold uppercase tracking-wider text-[11px]">Pricing &amp; Rollout</div>
-            <div class="text-slate-200"><span class="text-slate-400">Model:</span> ${tool.pricing_model || "Contact vendor"}</div>
-            <div class="text-slate-200"><span class="text-slate-400">Setup:</span> ${tool.implementation_time || "Varies"}</div>
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="bg-obsidian/80 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Pricing &amp; Deployment</div>
+            <div class="text-slate-200"><span class="text-slate-400">Billing Model:</span> ${escapeHtml(tool.pricing_model || "Vendor quote")}</div>
+            <div class="text-slate-200"><span class="text-slate-400">Implementation:</span> ${escapeHtml(tool.implementation_time || "Varies")}</div>
             <div class="${locked ? "blur-sm select-none text-slate-500" : "text-slate-200"}">
-              <span class="text-slate-400">Hidden/Onboarding:</span> ${locked ? "Unlock Pro Workbook for onboarding & seat details." : (tool.hidden_costs || "Standard")}
+              <span class="text-slate-400">Hidden / Onboarding:</span> ${locked ? "Unlock Pro Workbook for onboarding & seat minimums." : escapeHtml(tool.hidden_costs || "Standard terms")}
             </div>
           </div>
 
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-            <div class="text-amber-300 font-bold uppercase tracking-wider text-[11px]">ROI &amp; Data Privacy</div>
+          <div class="bg-obsidian/80 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">ROI &amp; AI Governance</div>
             <div class="${locked ? "blur-sm select-none text-slate-500" : "text-emerald-300 font-semibold"}">
-              ${locked ? "Unlock Pro Workbook to view verified ROI benchmarks." : (tool.roi_metric || "Verified efficiency gains")}
+              ${locked ? "Unlock Pro Workbook to view verified ROI benchmarks." : escapeHtml(tool.roi_metric || "Verified efficiency gains")}
             </div>
             <div class="${locked ? "blur-sm select-none text-slate-500" : "text-slate-300"}">
-              <span class="text-slate-400">LLM Training Policy:</span> ${locked ? "Included in Compliance Matrix in Pro Workbook." : (tool.ai_data_privacy || "Vendor documented")}
+              <span class="text-slate-400">Data Training Policy:</span> ${locked ? "Included in Pro Compliance & ERP Matrix." : escapeHtml(tool.ai_data_privacy || "Vendor documented")}
             </div>
           </div>
         </div>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800">
-          <span class="text-xs text-slate-400">Best fit: ${tool.target_firm_size || "CPA Firms"} · Verified ${tool.last_verified}</span>
+        <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+          <span class="text-xs text-slate-400">Ideal Fit: <strong class="text-slate-200">${escapeHtml(tool.target_firm_size || "CPA Firms")}</strong> · Verified ${escapeHtml(tool.last_verified)}</span>
           <button onclick="openProCheckout()"
-                  class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-lg transition cursor-pointer">
-            Get Full Workbook &amp; Privacy Audit ($19/mo)
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
+            Unlock Full Pro Workbook ($19/mo)
           </button>
         </div>
       `;
@@ -282,7 +420,7 @@
 
     function populateCategories(tools) {
       const select = document.getElementById("categoryFilter");
-      const categories = [...new Set(tools.map(t => t.category))];
+      const categories = [...new Set(tools.map(t => t.category).filter(Boolean))];
       categories.forEach(cat => {
         const opt = document.createElement("option");
         opt.value = cat;
@@ -294,13 +432,13 @@
     function renderTools(tools) {
       const grid = document.getElementById("toolsGrid");
       const counter = document.getElementById("resultsCounter");
-      counter.textContent = `Showing ${tools.length} of ${allTools.length} audited tools`;
+      counter.textContent = `Showing ${tools.length} of ${allTools.length} audited platforms`;
       grid.innerHTML = "";
 
       if (!tools.length) {
         grid.innerHTML = `
-          <div class="col-span-full bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-400">
-            No tools match your current filters. Try clearing your search or switching categories.
+          <div class="col-span-full glass-card border border-slate-800 rounded-2xl p-12 text-center text-sm text-slate-400">
+            No platforms match your current filters. Adjust search keywords or reset category filters.
           </div>
         `;
         return;
@@ -309,42 +447,42 @@
       tools.forEach(tool => {
         const locked = Boolean(tool.is_pro_only);
         const card = document.createElement("article");
-        card.className = "bg-slate-900/85 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between transition";
+        card.className = "glass-card hover:border-emerald-500/40 border border-slate-800/90 rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5";
 
         card.innerHTML = `
           <div>
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-3">
               <div>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">${tool.category}</span>
-                <h2 class="text-lg font-bold text-white mt-0.5">
-                  <a href="/?tool=${encodeURIComponent(tool.slug)}" class="hover:text-emerald-400 transition">${tool.name}</a>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">${escapeHtml(tool.category)}</span>
+                <h2 class="font-display text-xl font-bold text-white mt-1">
+                  <a href="/?tool=${encodeURIComponent(tool.slug)}" class="hover:text-emerald-400 transition-colors">${escapeHtml(tool.name)}</a>
                 </h2>
               </div>
-              <span class="shrink-0 text-xs font-semibold bg-slate-800 text-amber-200 border border-slate-700/80 px-2.5 py-1 rounded-lg">
-                $${tool.starting_price_usd}/mo
+              <span class="shrink-0 text-xs font-bold bg-obsidian border border-slate-700/80 text-amber-200 px-3 py-1.5 rounded-xl">
+                $${Number(tool.starting_price_usd) || 0}/mo
               </span>
             </div>
 
-            <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">${tool.summary}</p>
+            <p class="mt-3.5 text-sm text-slate-300 leading-relaxed">${escapeHtml(tool.summary)}</p>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
-              ${(tool.security_compliance || []).slice(0, 2).map(s => `<span class="text-[11px] bg-emerald-950/90 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">${s}</span>`).join("")}
-              ${(tool.integrations || []).slice(0, 3).map(i => `<span class="text-[11px] bg-slate-800/90 text-slate-300 px-2 py-0.5 rounded">${i}</span>`).join("")}
+              ${(tool.security_compliance || []).slice(0, 2).map(s => `<span class="text-[11px] font-medium bg-emerald-950/90 text-emerald-300 border border-emerald-800/60 px-2.5 py-0.5 rounded-md">${escapeHtml(s)}</span>`).join("")}
+              ${(tool.integrations || []).slice(0, 3).map(i => `<span class="text-[11px] font-medium bg-surfaceElev text-slate-300 border border-slate-700/60 px-2.5 py-0.5 rounded-md">${escapeHtml(i)}</span>`).join("")}
             </div>
 
-            <div class="mt-4 p-3 rounded-xl bg-slate-950/90 border border-slate-800/90 text-xs">
+            <div class="mt-4 p-3.5 rounded-xl bg-obsidian/85 border border-slate-800/90 text-xs leading-relaxed">
               <span class="text-slate-400 font-semibold">ROI Benchmark: </span>
-              <span class="${locked ? "blur-sm select-none text-slate-500" : "text-emerald-300"}">
-                ${locked ? "Unlock Pro Workbook to inspect full ROI metrics & pricing." : tool.roi_metric}
+              <span class="${locked ? "blur-sm select-none text-slate-500" : "text-emerald-300 font-medium"}">
+                ${locked ? "Unlock Pro Workbook to inspect full ROI metrics & pricing." : escapeHtml(tool.roi_metric)}
               </span>
             </div>
           </div>
 
-          <div class="mt-5 pt-3.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>Updated ${tool.last_verified}</span>
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+            <span>Verified ${escapeHtml(tool.last_verified)}</span>
             ${locked
-              ? `<button onclick="openProCheckout()" class="text-emerald-400 font-semibold hover:underline cursor-pointer">Unlock Pro &rarr;</button>`
-              : `<a href="/?tool=${encodeURIComponent(tool.slug)}" class="text-slate-200 hover:text-emerald-400 font-medium">Inspect &rarr;</a>`
+              ? `<button onclick="openProCheckout()" class="text-emerald-400 font-semibold hover:text-emerald-300 cursor-pointer">Unlock Pro &rarr;</button>`
+              : `<a href="/?tool=${encodeURIComponent(tool.slug)}" class="text-slate-200 hover:text-emerald-400 font-semibold transition-colors">Full Brief &rarr;</a>`
             }
           </div>
         `;
@@ -386,18 +524,5 @@
         document.querySelectorAll(".quick-pill").forEach(b => {
           const active = b.dataset.quick === quickMode;
           b.className = active
-            ? "quick-pill bg-emerald-500 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition cursor-pointer"
-            : "quick-pill bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg transition cursor-pointer";
-        });
-        applyFiltersAndSort();
-      });
-    });
-
-    document.getElementById("searchInput").addEventListener("input", applyFiltersAndSort);
-    document.getElementById("categoryFilter").addEventListener("change", applyFiltersAndSort);
-    document.getElementById("sortSelect").addEventListener("change", applyFiltersAndSort);
-
-    loadTools();
-  </script>
-</body>
-</html>
+            ? "quick-pill bg-emerald-500 text-slate-950 font-semibold text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+            : "quick-pill bg-surfaceElev hover:bg-slate
