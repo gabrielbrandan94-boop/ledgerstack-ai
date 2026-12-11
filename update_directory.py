@@ -7,6 +7,7 @@ from google import genai
 from google.genai import errors
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -415,11 +416,27 @@ def upload_to_google_drive(filepath, folder_id):
         return
 
     creds_info = json.loads(raw_creds)
+    sa_email = creds_info.get("client_email", "(unknown)")
     creds = service_account.Credentials.from_service_account_info(
         creds_info,
         scopes=["https://www.googleapis.com/auth/drive"],
     )
     drive_service = build("drive", "v3", credentials=creds)
+
+    try:
+        folder_meta = drive_service.files().get(
+            fileId=folder_id,
+            fields="id, name, mimeType",
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Connected to Drive folder '{folder_meta.get('name')}' as {sa_email}")
+    except HttpError as exc:
+        print(
+            f"WARNING: Cannot access Drive folder '{folder_id}' as {sa_email} ({exc}). "
+            f"Share that folder with {sa_email} as Editor to enable automatic Drive uploads."
+        )
+        return
+
     filename = os.path.basename(filepath)
     media = MediaFileUpload(
         filepath,
@@ -428,15 +445,29 @@ def upload_to_google_drive(filepath, folder_id):
     )
 
     query = f"name = '{filename}' and '{folder_id}' in parents and trashed = false"
-    existing = drive_service.files().list(q=query, fields="files(id, name)").execute().get("files", [])
+    existing = drive_service.files().list(
+        q=query,
+        fields="files(id, name)",
+        includeItemsFromAllDrives=True,
+        supportsAllDrives=True,
+    ).execute().get("files", [])
 
     if existing:
         file_id = existing[0]["id"]
-        drive_service.files().update(fileId=file_id, media_body=media).execute()
+        drive_service.files().update(
+            fileId=file_id,
+            media_body=media,
+            supportsAllDrives=True,
+        ).execute()
         print(f"Updated existing Google Drive file: {filename} ({file_id})")
     else:
         metadata = {"name": filename, "parents": [folder_id]}
-        created = drive_service.files().create(body=metadata, media_body=media, fields="id").execute()
+        created = drive_service.files().create(
+            body=metadata,
+            media_body=media,
+            fields="id",
+            supportsAllDrives=True,
+        ).execute()
         print(f"Uploaded new Google Drive file: {filename} ({created.get('id')})")
 
 
