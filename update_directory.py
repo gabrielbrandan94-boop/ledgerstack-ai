@@ -89,19 +89,23 @@ def hide_unused_bounds(ws, last_col, last_row, max_scan_cols=30, max_scan_rows=2
 def style_header_row(ws, row_idx, max_col):
     header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
     header_font = Font(name=FONT_FAMILY, size=11, bold=True, color="FFFFFF")
-    thin_side = Side(style="thin", color="1E293B")
-    border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+    header_border = Border(
+        left=Side(style="thin", color="334155"),
+        right=Side(style="thin", color="334155"),
+        top=Side(style="medium", color="020617"),
+        bottom=Side(style="medium", color="10B981"),
+    )
 
     for col in range(1, max_col + 1):
         cell = ws.cell(row=row_idx, column=col)
         cell.fill = header_fill
         cell.font = header_font
         cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-        cell.border = border
-    ws.row_dimensions[row_idx].height = 32
+        cell.border = header_border
+    ws.row_dimensions[row_idx].height = 34
 
 
-def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_width=52, line_height=16.5, pad_pt=14):
+def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=16, max_width=56, line_height=17.5, pad_pt=16):
     if col_widths:
         for col_idx, width in col_widths.items():
             ws.column_dimensions[get_column_letter(col_idx)].width = width
@@ -120,7 +124,7 @@ def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_wid
                 for line in val.splitlines() or [""]:
                     if len(line) > longest:
                         longest = len(line)
-            ws.column_dimensions[col_letter].width = max(min_width, min(max_width, longest + 5))
+            ws.column_dimensions[col_letter].width = max(min_width, min(max_width, longest + 6))
 
     for r_idx in range(start_row, ws.max_row + 1):
         if ws.row_dimensions[r_idx].hidden:
@@ -133,18 +137,40 @@ def fit_columns_and_rows(ws, start_row=1, col_widths=None, min_width=15, max_wid
             val = str(ws.cell(row=r_idx, column=c_idx).value or "")
             if not val:
                 continue
-            display_val = "Detailed benchmark & compliance text value" if val.startswith("=") else val
-            eff_width = max((ws.column_dimensions[col_letter].width or 18) - 3, 10)
+            display_val = "Detailed benchmark & compliance text value for CPA evaluation" if val.startswith("=") else val
+            eff_width = max((ws.column_dimensions[col_letter].width or 20) - 4, 12)
             lines_in_cell = 0
             for paragraph in display_val.splitlines() or [""]:
                 lines_in_cell += max(1, math.ceil(len(paragraph) / eff_width))
             if lines_in_cell > max_lines:
                 max_lines = lines_in_cell
 
-        current_h = ws.row_dimensions[r_idx].height or 22
+        current_h = ws.row_dimensions[r_idx].height or 24
         needed_h = max_lines * line_height + pad_pt
         if needed_h > current_h:
             ws.row_dimensions[r_idx].height = needed_h
+
+
+def apply_table_borders(ws, min_row, max_row, min_col, max_col, has_total_row=False):
+    grid_side = Side(style="thin", color="CBD5E1")
+    outer_side = Side(style="medium", color="334155")
+    top_double = Side(style="thin", color="0F172A")
+    bottom_double = Side(style="double", color="0F172A")
+
+    for r in range(min_row, max_row + 1):
+        for c in range(min_col, max_col + 1):
+            cell = ws.cell(row=r, column=c)
+            left = outer_side if c == min_col else grid_side
+            right = outer_side if c == max_col else grid_side
+
+            if has_total_row and r == max_row:
+                top = top_double
+                bottom = bottom_double
+            else:
+                top = outer_side if r == min_row else grid_side
+                bottom = outer_side if r == max_row else grid_side
+
+            cell.border = Border(left=left, right=right, top=top, bottom=bottom)
 
 
 def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database.xlsx"):
@@ -152,7 +178,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
     navy_banner = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
     emerald_banner = PatternFill(start_color="065F46", end_color="065F46", fill_type="solid")
-    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    zebra_fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
     white_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
     accent_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
     selector_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
@@ -164,10 +190,10 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     bold_body = Font(name=FONT_FAMILY, size=10, bold=True, color="0F172A")
 
     thin_border = Border(
-        left=Side(style="thin", color="E2E8F0"),
-        right=Side(style="thin", color="E2E8F0"),
-        top=Side(style="thin", color="E2E8F0"),
-        bottom=Side(style="thin", color="E2E8F0"),
+        left=Side(style="thin", color="CBD5E1"),
+        right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"),
+        bottom=Side(style="thin", color="CBD5E1"),
     )
     selector_border = Border(
         left=Side(style="medium", color="D97706"),
@@ -203,7 +229,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         ("F", "G", "SOC 2 TYPE II", f'=COUNTIF(Full_Database!H2:H{last_data_row},"*SOC 2 Type II*")/COUNTA(Full_Database!A2:A{last_data_row})', "0.0%", "1E40AF", "DBEAFE"),
         ("H", "I", "PRICE RANGE / MO", f'=TEXT(MIN(Full_Database!C2:C{last_data_row}),"$#,##0")&" – "&TEXT(MAX(Full_Database!C2:C{last_data_row}),"$#,##0")', "@", "115E59", "CCFBF1"),
     ]
-    ws_sum.row_dimensions[5].height = 20
+    ws_sum.row_dimensions[5].height = 22
     ws_sum.row_dimensions[6].height = 34
     for start_c, end_c, lbl, formula, fmt, fg_hex, bg_hex in kpi_specs:
         ws_sum.merge_cells(f"{start_c}5:{end_c}5")
@@ -220,10 +246,11 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         c_val.fill = white_fill
         c_val.alignment = Alignment(horizontal="center", vertical="center")
         c_val.number_format = fmt
+        apply_table_borders(ws_sum, 5, 6, openpyxl.utils.column_index_from_string(start_c), openpyxl.utils.column_index_from_string(end_c))
 
     ws_sum["B8"] = "Category Breakdown & Pricing Benchmarks"
     ws_sum["B8"].font = section_font
-    ws_sum.row_dimensions[8].height = 24
+    ws_sum.row_dimensions[8].height = 26
 
     cat_headers = ["Category", "Tools", "Avg. $/Mo", "SOC 2"]
     for idx, text in enumerate(cat_headers, start=2):
@@ -231,8 +258,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         c.font = Font(name=FONT_FAMILY, size=10, bold=True, color="FFFFFF")
         c.fill = emerald_banner
         c.alignment = Alignment(horizontal="center" if idx > 2 else "left", vertical="center")
-        c.border = thin_border
-    ws_sum.row_dimensions[9].height = 26
+    ws_sum.row_dimensions[9].height = 28
 
     start_cat_row = 10
     for offset, cat_name in enumerate(CATEGORIES):
@@ -247,12 +273,10 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
         c_cat.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
         c_cat.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
-        c_cat.border = thin_border
 
         for cell in (c_cnt, c_avg, c_soc):
             cell.font = body_font
             cell.fill = fill
-            cell.border = thin_border
 
         c_cnt.alignment = Alignment(horizontal="center", vertical="center")
         c_avg.alignment = Alignment(horizontal="right", vertical="center")
@@ -260,7 +284,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         c_cnt.number_format = "#,##0"
         c_avg.number_format = "$#,##0"
         c_soc.number_format = "#,##0"
-        ws_sum.row_dimensions[r].height = 24
+        ws_sum.row_dimensions[r].height = 25
 
     end_cat_row = start_cat_row + len(CATEGORIES) - 1
     tot_row = end_cat_row + 1
@@ -272,10 +296,10 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         cell = ws_sum.cell(row=tot_row, column=col)
         cell.font = bold_body
         cell.fill = accent_fill
-        cell.border = thin_border
         if col > 2:
             cell.alignment = Alignment(horizontal="right" if col == 4 else "center", vertical="center")
-    ws_sum.row_dimensions[tot_row].height = 26
+    ws_sum.row_dimensions[tot_row].height = 27
+    apply_table_borders(ws_sum, 9, tot_row, 2, 5, has_total_row=True)
 
     col_chart = BarChart()
     col_chart.type = "col"
@@ -292,9 +316,9 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     col_chart.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
     ws_sum.add_chart(col_chart, "G8")
 
-    ws_sum.column_dimensions["B"].width = 27
+    ws_sum.column_dimensions["B"].width = 28
     ws_sum.column_dimensions["C"].width = 14
-    ws_sum.column_dimensions["D"].width = 15
+    ws_sum.column_dimensions["D"].width = 16
     ws_sum.column_dimensions["E"].width = 14
     ws_sum.column_dimensions["F"].width = 14
     hide_unused_bounds(ws_sum, last_col=12, last_row=22)
@@ -365,9 +389,8 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
         lbl = ws_insp.cell(row=idx, column=2, value=label)
         lbl.font = bold_body
-        lbl.fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
+        lbl.fill = PatternFill(start_color="E2E8F0", end_color="E2E8F0", fill_type="solid")
         lbl.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True, indent=1)
-        lbl.border = thin_border
 
         col_let = get_column_letter(col_idx)
         formula = (
@@ -378,9 +401,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         val = ws_insp.cell(row=idx, column=3, value=formula)
         val.font = bold_body if col_idx == 3 else body_font
         val.fill = fill
-        val.border = thin_border
         ws_insp.cell(row=idx, column=4).fill = fill
-        ws_insp.cell(row=idx, column=4).border = thin_border
 
         if num_fmt != "@":
             val.number_format = num_fmt
@@ -388,8 +409,9 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         else:
             val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
 
-    insp_widths = {2: 34, 3: 44, 4: 44}
-    fit_columns_and_rows(ws_insp, start_row=7, col_widths=insp_widths, line_height=17, pad_pt=16)
+    apply_table_borders(ws_insp, 7, 7 + len(inspector_fields) - 1, 2, 4)
+    insp_widths = {2: 34, 3: 46, 4: 46}
+    fit_columns_and_rows(ws_insp, start_row=7, col_widths=insp_widths, line_height=18, pad_pt=18)
     hide_unused_bounds(ws_insp, last_col=4, last_row=20)
 
     # 3. FULL DATABASE
@@ -431,7 +453,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell = ws_full.cell(row=idx, column=col)
             cell.font = bold_body if col == 1 else body_font
             cell.fill = fill
-            cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
@@ -440,11 +461,12 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
+    apply_table_borders(ws_full, 1, last_data_row, 1, len(full_headers))
     full_widths = {
-        1: 24, 2: 25, 3: 19, 4: 34, 5: 36, 6: 50,
-        7: 36, 8: 30, 9: 48, 10: 30, 11: 40, 12: 26, 13: 16
+        1: 24, 2: 26, 3: 20, 4: 36, 5: 38, 6: 52,
+        7: 38, 8: 32, 9: 52, 10: 32, 11: 42, 12: 28, 13: 16
     }
-    fit_columns_and_rows(ws_full, start_row=2, col_widths=full_widths, line_height=16.5, pad_pt=16)
+    fit_columns_and_rows(ws_full, start_row=2, col_widths=full_widths, line_height=17.5, pad_pt=18)
     ws_full.conditional_formatting.add(
         f"C2:C{last_data_row}",
         DataBarRule(start_type="min", end_type="max", color="10B981", showValue=True),
@@ -479,14 +501,14 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell = ws_comp.cell(row=idx, column=col)
             cell.font = bold_body if col == 1 else body_font
             cell.fill = fill
-            cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
                 cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
 
-    comp_widths = {1: 24, 2: 25, 3: 32, 4: 50, 5: 38, 6: 32}
-    fit_columns_and_rows(ws_comp, start_row=2, col_widths=comp_widths, line_height=16.5, pad_pt=16)
+    apply_table_borders(ws_comp, 1, last_data_row, 1, len(comp_headers))
+    comp_widths = {1: 24, 2: 26, 3: 34, 4: 52, 5: 40, 6: 34}
+    fit_columns_and_rows(ws_comp, start_row=2, col_widths=comp_widths, line_height=17.5, pad_pt=18)
 
     doughnut = DoughnutChart()
     doughnut.title = "Tools Mix by Accounting Category"
@@ -530,7 +552,6 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell = ws_roi.cell(row=idx, column=col)
             cell.font = bold_body if col == 1 else body_font
             cell.fill = fill
-            cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
             if col == 2:
                 cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
@@ -539,8 +560,9 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
-    roi_widths = {1: 24, 2: 25, 3: 19, 4: 36, 5: 38, 6: 42, 7: 28}
-    fit_columns_and_rows(ws_roi, start_row=2, col_widths=roi_widths, line_height=16.5, pad_pt=16)
+    apply_table_borders(ws_roi, 1, last_data_row, 1, len(roi_headers))
+    roi_widths = {1: 24, 2: 26, 3: 20, 4: 38, 5: 40, 6: 44, 7: 30}
+    fit_columns_and_rows(ws_roi, start_row=2, col_widths=roi_widths, line_height=17.5, pad_pt=18)
 
     bar_h = BarChart()
     bar_h.type = "bar"
@@ -637,3 +659,31 @@ def main():
 
     csv_fields = [
         "name", "category", "starting_price_usd", "pricing_model", "hidden_costs",
+        "summary", "integrations", "security_compliance", "ai_data_privacy",
+        "implementation_time", "roi_metric", "target_firm_size", "last_verified"
+    ]
+    with open("pro_database.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=csv_fields)
+        writer.writeheader()
+        for t in tools:
+            row = {k: t.get(k, "") for k in csv_fields}
+            row["integrations"] = ", ".join(t.get("integrations", []))
+            row["security_compliance"] = ", ".join(t.get("security_compliance", []))
+            writer.writerow(row)
+
+    xlsx_file = "LedgerStack_AI_Pro_Database.xlsx"
+    build_excel_workbook(tools, today, xlsx_file)
+    upload_to_google_drive(xlsx_file, DRIVE_FOLDER_ID)
+
+    base_url = "https://ledgerstack-ai.vercel.app"
+    urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
+    for t in tools:
+        urls.append(f"  <url><loc>{base_url}/?tool={t['slug']}</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>")
+
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap)
+
+
+if __name__ == "__main__":
+    main()
