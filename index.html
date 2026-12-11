@@ -8,7 +8,7 @@
   <meta name="description" content="Audit-ready AI software intelligence for CPA, bookkeeping, and advisory firms. Compare ERP integrations, SOC 2 compliance, AI data-training policies, pricing models, and ROI benchmarks." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <script>
@@ -16,8 +16,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             obsidian: '#060911',
@@ -37,7 +37,7 @@
       min-height: 100vh;
     }
     .glass-card {
-      background: linear-gradient(180deg, rgba(19, 28, 49, 0.82) 0%, rgba(13, 19, 34, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.85) 0%, rgba(13, 19, 34, 0.94) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -54,14 +54,14 @@
   </div>
 
   <!-- Sticky Navigation -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-3 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
           LS
         </div>
         <div>
-          <div class="font-display font-extrabold text-lg tracking-tight text-white leading-none">
+          <div class="font-extrabold text-lg tracking-tight text-white leading-none">
             LedgerStack <span class="text-emerald-400">AI</span>
           </div>
           <div class="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
@@ -77,7 +77,7 @@
       </nav>
 
       <div class="flex items-center gap-3">
-        <button onclick="openProCheckout()"
+        <button type="button" data-checkout-btn
           class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-md shadow-emerald-500/20 hover:shadow-emerald-400/30 cursor-pointer">
           Unlock Pro · $19/mo
         </button>
@@ -103,7 +103,7 @@
         <span>Security, ERP &amp; ROI Vetted for Accounting Practices</span>
       </div>
 
-      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
         Institutional AI Intelligence for <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">Modern CPA Firms</span>
       </h1>
 
@@ -112,7 +112,7 @@
       </p>
 
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-        <button onclick="openProCheckout()"
+        <button type="button" data-checkout-btn
           class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-6 py-3.5 rounded-xl transition-all shadow-lg shadow-emerald-500/25 cursor-pointer">
           Get Multi-Tab Pro Workbook ($19/mo)
         </button>
@@ -126,15 +126,15 @@
     <!-- Live KPI Bar -->
     <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
       <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
-        <div id="statToolsCount" class="font-display text-3xl font-extrabold text-white">—</div>
+        <div id="statToolsCount" class="text-3xl font-extrabold text-white">—</div>
         <div class="text-xs font-medium text-slate-400 mt-1">Audited Accounting Platforms</div>
       </div>
       <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
-        <div id="statSoc2Rate" class="font-display text-3xl font-extrabold text-emerald-400">—</div>
+        <div id="statSoc2Rate" class="text-3xl font-extrabold text-emerald-400">—</div>
         <div class="text-xs font-medium text-slate-400 mt-1">SOC 2 Type II Verified</div>
       </div>
       <div class="glass-card border border-slate-800/90 rounded-2xl p-5 text-center">
-        <div id="statAvgPrice" class="font-display text-3xl font-extrabold text-amber-300">—</div>
+        <div id="statAvgPrice" class="text-3xl font-extrabold text-amber-300">—</div>
         <div class="text-xs font-medium text-slate-400 mt-1">Avg. Entry Price / Month</div>
       </div>
     </div>
@@ -191,7 +191,7 @@
   <section id="methodology" class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
     <div class="mb-8 max-w-2xl">
       <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Evaluation Framework</span>
-      <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">
         What Every Platform Is Audited Against
       </h2>
       <p class="text-slate-400 text-sm mt-2">
@@ -202,28 +202,28 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
         <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-sm flex items-center justify-center mb-4">01</div>
-        <h3 class="font-display font-bold text-white text-base">Client Data Guardrails</h3>
+        <h3 class="font-bold text-white text-base">Client Data Guardrails</h3>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Explicit documentation of zero-training guarantees so client tax, audit, and ledger records never leak into public LLM weights.
         </p>
       </div>
       <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
         <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold text-sm flex items-center justify-center mb-4">02</div>
-        <h3 class="font-display font-bold text-white text-base">ERP &amp; Ledger Fit</h3>
+        <h3 class="font-bold text-white text-base">ERP &amp; Ledger Fit</h3>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Verified two-way sync and workflow depth across QuickBooks Online, NetSuite, Xero, Sage Intacct, and practice suites.
         </p>
       </div>
       <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
         <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-sm flex items-center justify-center mb-4">03</div>
-        <h3 class="font-display font-bold text-white text-base">True Total Cost</h3>
+        <h3 class="font-bold text-white text-base">True Total Cost</h3>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Entry monthly pricing paired with onboarding fees, seat minimums, and implementation timelines before you commit budget.
         </p>
       </div>
       <div class="glass-card border border-slate-800/90 rounded-2xl p-6">
         <div class="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-bold text-sm flex items-center justify-center mb-4">04</div>
-        <h3 class="font-display font-bold text-white text-base">Measured ROI</h3>
+        <h3 class="font-bold text-white text-base">Measured ROI</h3>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
           Practical benchmarks on close-cycle compression, AP touchless rates, and preparer hours saved per engagement.
         </p>
@@ -239,7 +239,7 @@
           <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400">
             LedgerStack AI Pro Membership
           </span>
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
             The Complete CPA AI Intelligence Workbook
           </h2>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
@@ -268,13 +268,13 @@
         <div class="lg:col-span-5 bg-obsidian/90 border border-slate-800 rounded-2xl p-7 text-center space-y-5">
           <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Pro Database Subscription</div>
           <div class="flex items-baseline justify-center gap-1.5">
-            <span class="font-display text-5xl font-extrabold text-white">$19</span>
+            <span class="text-5xl font-extrabold text-white">$19</span>
             <span class="text-slate-400 text-sm font-medium">/ month</span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
             Instant access to the live Google Sheets &amp; Excel workbook plus weekly automated updates. Cancel anytime.
           </p>
-          <button onclick="openProCheckout()"
+          <button type="button" data-checkout-btn
             class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3.5 px-5 rounded-xl transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
             Subscribe Now — Instant Access
           </button>
@@ -302,25 +302,159 @@
     const PADDLE_PRICE_ID = "pri_01m9h0t1m4wddyq5sb8d1f5vkp";
     const PRO_DELIVERY_URL = "https://drive.google.com/drive/folders/1THBLNRaprL9rkN6Eqtioa-o873nx3CmB";
 
-    Paddle.Initialize({
-      token: PADDLE_CLIENT_TOKEN,
-      eventCallback: function(event) {
-        if (event.name === "checkout.completed" && PRO_DELIVERY_URL.startsWith("http")) {
-          window.location.href = PRO_DELIVERY_URL;
+    let paddleReady = false;
+
+    function initPaddleIfPossible() {
+      if (paddleReady) return true;
+      if (window.Paddle && typeof window.Paddle.Initialize === "function") {
+        try {
+          window.Paddle.Initialize({
+            token: PADDLE_CLIENT_TOKEN,
+            eventCallback: function(event) {
+              if (event.name === "checkout.completed" && PRO_DELIVERY_URL.startsWith("http")) {
+                window.location.href = PRO_DELIVERY_URL;
+              }
+            }
+          });
+          paddleReady = true;
+          return true;
+        } catch (err) {
+          console.warn("Paddle init warning:", err);
         }
       }
-    });
+      return false;
+    }
 
     function openProCheckout() {
-      Paddle.Checkout.open({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
-        settings: {
-          displayMode: "overlay",
-          theme: "dark",
-          locale: "en"
+      const ready = initPaddleIfPossible();
+      if (ready && window.Paddle && window.Paddle.Checkout && typeof window.Paddle.Checkout.open === "function") {
+        try {
+          window.Paddle.Checkout.open({
+            items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+            settings: {
+              displayMode: "overlay",
+              theme: "dark",
+              locale: "en"
+            }
+          });
+          return;
+        } catch (err) {
+          console.warn("Paddle checkout open fallback:", err);
         }
-      });
+      }
+      window.open(PRO_DELIVERY_URL, "_blank", "noopener,noreferrer");
     }
+
+    document.querySelectorAll("[data-checkout-btn]").forEach(btn => {
+      btn.addEventListener("click", openProCheckout);
+    });
+
+    window.addEventListener("load", initPaddleIfPossible);
+
+    const FALLBACK_TOOLS = [
+      {
+        slug: "vic-ai",
+        name: "Vic.ai",
+        category: "Accounts Payable",
+        starting_price_usd: 500,
+        pricing_model: "Volume + entity tier (~$500/mo starting)",
+        hidden_costs: "Implementation & ERP mapping may apply on custom tiers",
+        summary: "Autonomous accounts payable platform that extracts invoice line items, codes general ledger accounts, and routes approvals with minimal manual touch.",
+        integrations: ["QuickBooks Online", "NetSuite", "Sage Intacct"],
+        security_compliance: ["SOC 2 Type II", "ISO 27001"],
+        ai_data_privacy: "Client financial records are isolated per tenant and excluded from public foundation model training.",
+        implementation_time: "2-3 weeks with GL coding rules",
+        roi_metric: "Up to 75% faster invoice coding and touchless AP processing",
+        target_firm_size: "10-150 staff CPA & CAS firms",
+        is_pro_only: false,
+        last_verified: "2026-12-11"
+      },
+      {
+        slug: "floqast",
+        name: "FloQast",
+        category: "Month-End Close",
+        starting_price_usd: 800,
+        pricing_model: "Annual subscription based on entity count & modules",
+        hidden_costs: "Onboarding & checklist migration package",
+        summary: "Close management and account reconciliation suite that tracks month-end checklists, flux analysis, and variance explanations directly against ERP balances.",
+        integrations: ["NetSuite", "QuickBooks Online", "Sage Intacct", "Xero"],
+        security_compliance: ["SOC 2 Type II", "GDPR"],
+        ai_data_privacy: "Customer close data remains under firm tenancy controls without cross-customer model training.",
+        implementation_time: "3-6 weeks depending on close complexity",
+        roi_metric: "Cuts month-end close cycle time by 25-40%",
+        target_firm_size: "Mid-market & multi-entity accounting teams",
+        is_pro_only: false,
+        last_verified: "2026-12-11"
+      },
+      {
+        slug: "botkeeper",
+        name: "Botkeeper",
+        category: "Bookkeeping Automation",
+        starting_price_usd: 69,
+        pricing_model: "Per client entity / tier in partner program",
+        hidden_costs: "Historical cleanup billed separately",
+        summary: "Automated transaction categorization, reconciliation, and bookkeeping workflow assistant built for accounting and CAS practices.",
+        integrations: ["QuickBooks Online", "Xero"],
+        security_compliance: ["SOC 2 Type II"],
+        ai_data_privacy: "Client ledger data is processed for firm workflows and excluded from third-party public training.",
+        implementation_time: "1-2 weeks per client ledger",
+        roi_metric: "Saves 40-60% of routine transaction categorization time",
+        target_firm_size: "Solo bookkeepers to 50-person CAS firms",
+        is_pro_only: false,
+        last_verified: "2026-12-11"
+      },
+      {
+        slug: "mindbridge",
+        name: "MindBridge",
+        category: "Audit & Compliance",
+        starting_price_usd: 950,
+        pricing_model: "Enterprise & firm audit engagement tiers",
+        hidden_costs: "Initial audit methodology & team training",
+        summary: "AI risk-scoring and anomaly detection platform that analyzes general ledger and journal entries to flag high-risk transactions during audits.",
+        integrations: ["NetSuite", "SAP", "QuickBooks Online"],
+        security_compliance: ["SOC 2 Type II", "ISO 27001"],
+        ai_data_privacy: "Audit datasets stay isolated within firm environments with no public model training.",
+        implementation_time: "2-4 weeks",
+        roi_metric: "Flags 100% of journal entry anomalies vs. sample-only testing",
+        target_firm_size: "Audit & assurance CPA firms",
+        is_pro_only: false,
+        last_verified: "2026-12-11"
+      },
+      {
+        slug: "digits",
+        name: "Digits",
+        category: "Bookkeeping Automation",
+        starting_price_usd: 150,
+        pricing_model: "Tiered monthly plans by entity & automation volume",
+        hidden_costs: "Custom advisory add-ons",
+        summary: "Real-time accounting and financial reporting platform with automated anomaly detection, ledger cleanup, and live client dashboards.",
+        integrations: ["QuickBooks Online", "Xero"],
+        security_compliance: ["SOC 2 Type II"],
+        ai_data_privacy: "Client accounting data is protected under strict tenant isolation and non-training terms.",
+        implementation_time: "1 week",
+        roi_metric: "Reduces monthly reconciliation review time by ~50%",
+        target_firm_size: "Modern CAS & startup-focused firms",
+        is_pro_only: true,
+        last_verified: "2026-12-11"
+      },
+      {
+        slug: "numeric",
+        name: "Numeric",
+        category: "Month-End Close",
+        starting_price_usd: 600,
+        pricing_model: "Per entity + close seat tier",
+        hidden_costs: "Guided onboarding on higher tiers",
+        summary: "Continuous close and flux reporting workspace that links live general ledger movements to narrative commentary and variance alerts.",
+        integrations: ["NetSuite", "QuickBooks Online", "Sage Intacct"],
+        security_compliance: ["SOC 2 Type II"],
+        ai_data_privacy: "Enterprise tenant isolation with zero client data shared for public model training.",
+        implementation_time: "2-3 weeks",
+        roi_metric: "Speeds up flux commentary & close sign-off by ~35%",
+        target_firm_size: "Growing finance & advisory teams",
+        is_pro_only: true,
+        last_verified: "2026-12-11"
+      }
+    ];
 
     let allTools = [];
     let quickMode = "ALL";
@@ -364,7 +498,7 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">${escapeHtml(tool.category)}</span>
-            <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">${escapeHtml(tool.name)}</h1>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">${escapeHtml(tool.name)}</h1>
           </div>
           <div class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-xl text-sm font-bold">
             From $${Number(tool.starting_price_usd) || 0}/mo
@@ -401,17 +535,25 @@
 
         <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
           <span class="text-xs text-slate-400">Ideal Fit: <strong class="text-slate-200">${escapeHtml(tool.target_firm_size || "CPA Firms")}</strong> · Verified ${escapeHtml(tool.last_verified)}</span>
-          <button onclick="openProCheckout()"
+          <button type="button" data-checkout-btn
             class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
             Unlock Full Pro Workbook ($19/mo)
           </button>
         </div>
       `;
+      card.querySelectorAll("[data-checkout-btn]").forEach(btn => btn.addEventListener("click", openProCheckout));
     }
 
     async function loadTools() {
-      const res = await fetch("./tools.json");
-      allTools = await res.json();
+      try {
+        const res = await fetch("./tools.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allTools = Array.isArray(data) && data.length ? data : FALLBACK_TOOLS;
+      } catch (err) {
+        console.warn("Using fallback catalog:", err);
+        allTools = FALLBACK_TOOLS;
+      }
       renderStats(allTools);
       populateCategories(allTools);
       renderSelectedTool(allTools);
@@ -420,6 +562,7 @@
 
     function populateCategories(tools) {
       const select = document.getElementById("categoryFilter");
+      select.innerHTML = '<option value="ALL">All Accounting Functions</option>';
       const categories = [...new Set(tools.map(t => t.category).filter(Boolean))];
       categories.forEach(cat => {
         const opt = document.createElement("option");
@@ -454,7 +597,7 @@
             <div class="flex items-start justify-between gap-3">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">${escapeHtml(tool.category)}</span>
-                <h2 class="font-display text-xl font-bold text-white mt-1">
+                <h2 class="text-xl font-bold text-white mt-1">
                   <a href="/?tool=${encodeURIComponent(tool.slug)}" class="hover:text-emerald-400 transition-colors">${escapeHtml(tool.name)}</a>
                 </h2>
               </div>
@@ -481,11 +624,12 @@
           <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
             <span>Verified ${escapeHtml(tool.last_verified)}</span>
             ${locked
-              ? `<button onclick="openProCheckout()" class="text-emerald-400 font-semibold hover:text-emerald-300 cursor-pointer">Unlock Pro &rarr;</button>`
+              ? `<button type="button" data-checkout-btn class="text-emerald-400 font-semibold hover:text-emerald-300 cursor-pointer">Unlock Pro &rarr;</button>`
               : `<a href="/?tool=${encodeURIComponent(tool.slug)}" class="text-slate-200 hover:text-emerald-400 font-semibold transition-colors">Full Brief &rarr;</a>`
             }
           </div>
         `;
+        card.querySelectorAll("[data-checkout-btn]").forEach(btn => btn.addEventListener("click", openProCheckout));
         grid.appendChild(card);
       });
     }
@@ -525,4 +669,17 @@
           const active = b.dataset.quick === quickMode;
           b.className = active
             ? "quick-pill bg-emerald-500 text-slate-950 font-semibold text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer"
-            : "quick-pill bg-surfaceElev hover:bg-slate
+            : "quick-pill bg-surfaceElev hover:bg-slate-800 text-slate-300 font-medium text-xs px-3.5 py-1.5 rounded-lg border border-slate-700/60 transition cursor-pointer";
+        });
+        applyFiltersAndSort();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", applyFiltersAndSort);
+    document.getElementById("categoryFilter").addEventListener("change", applyFiltersAndSort);
+    document.getElementById("sortSelect").addEventListener("change", applyFiltersAndSort);
+
+    loadTools();
+  </script>
+</body>
+</html>
