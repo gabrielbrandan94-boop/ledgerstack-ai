@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ledgerstack-ai.vercel.app//sitemap.xml
