@@ -5,6 +5,9 @@ import time
 from datetime import datetime, timezone
 from google import genai
 from google.genai import errors
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -12,6 +15,7 @@ from openpyxl.chart import BarChart, Reference
 from openpyxl.worksheet.datavalidation import DataValidation
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+DRIVE_FOLDER_ID = "1THBLNRaprL9rkN6Eqtioa-o873nx3CmB"
 
 PROMPT = """
 You are a senior accounting technology analyst advising US CPA and bookkeeping firms.
@@ -404,6 +408,38 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     wb.save(filename)
 
 
+def upload_to_google_drive(filepath, folder_id):
+    raw_creds = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+    if not raw_creds:
+        print("GDRIVE_SERVICE_ACCOUNT_JSON not set; skipping Google Drive sync.")
+        return
+
+    creds_info = json.loads(raw_creds)
+    creds = service_account.Credentials.from_service_account_info(
+        creds_info,
+        scopes=["https://www.googleapis.com/auth/drive"],
+    )
+    drive_service = build("drive", "v3", credentials=creds)
+    filename = os.path.basename(filepath)
+    media = MediaFileUpload(
+        filepath,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        resumable=True,
+    )
+
+    query = f"name = '{filename}' and '{folder_id}' in parents and trashed = false"
+    existing = drive_service.files().list(q=query, fields="files(id, name)").execute().get("files", [])
+
+    if existing:
+        file_id = existing[0]["id"]
+        drive_service.files().update(fileId=file_id, media_body=media).execute()
+        print(f"Updated existing Google Drive file: {filename} ({file_id})")
+    else:
+        metadata = {"name": filename, "parents": [folder_id]}
+        created = drive_service.files().create(body=metadata, media_body=media, fields="id").execute()
+        print(f"Uploaded new Google Drive file: {filename} ({created.get('id')})")
+
+
 def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     response = generate_with_retry(PROMPT, model="gemini-3.5-flash-lite", max_attempts=5)
@@ -430,7 +466,9 @@ def main():
             row["security_compliance"] = ", ".join(t.get("security_compliance", []))
             writer.writerow(row)
 
-    build_excel_workbook(tools, today, "LedgerStack_AI_Pro_Database.xlsx")
+    xlsx_file = "LedgerStack_AI_Pro_Database.xlsx"
+    build_excel_workbook(tools, today, xlsx_file)
+    upload_to_google_drive(xlsx_file, DRIVE_FOLDER_ID)
 
     base_url = "https://ledgerstack-ai.vercel.app"
     urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
