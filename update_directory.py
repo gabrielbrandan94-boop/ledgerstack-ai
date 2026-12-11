@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from google import genai
 from google.genai import errors
 from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
@@ -588,17 +589,32 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
 
 def upload_to_google_drive(filepath, folder_id):
-    raw_creds = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
-    if not raw_creds:
-        print("GDRIVE_SERVICE_ACCOUNT_JSON not set; skipping Google Drive sync.")
-        return
+    client_id = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
+    refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
 
-    creds_info = json.loads(raw_creds)
-    sa_email = creds_info.get("client_email", "(unknown)")
-    creds = service_account.Credentials.from_service_account_info(
-        creds_info,
-        scopes=["https://www.googleapis.com/auth/drive"],
-    )
+    if client_id and client_secret and refresh_token:
+        creds = Credentials(
+            token=None,
+            refresh_token=refresh_token,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=client_id,
+            client_secret=client_secret,
+            scopes=["https://www.googleapis.com/auth/drive"],
+        )
+        auth_label = f"OAuth user ({client_id[:12]}...)"
+    else:
+        raw_creds = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+        if not raw_creds:
+            print("No Google Drive credentials configured; skipping Drive sync.")
+            return
+        creds_info = json.loads(raw_creds)
+        auth_label = f"Service Account ({creds_info.get('client_email', '(unknown)')})"
+        creds = service_account.Credentials.from_service_account_info(
+            creds_info,
+            scopes=["https://www.googleapis.com/auth/drive"],
+        )
+
     drive_service = build("drive", "v3", credentials=creds)
 
     try:
@@ -607,11 +623,11 @@ def upload_to_google_drive(filepath, folder_id):
             fields="id, name, mimeType",
             supportsAllDrives=True,
         ).execute()
-        print(f"Connected to Drive folder '{folder_meta.get('name')}' as {sa_email}")
+        print(f"Connected to Drive folder '{folder_meta.get('name')}' via {auth_label}")
     except HttpError as exc:
         print(
-            f"WARNING: Cannot access Drive folder '{folder_id}' as {sa_email} ({exc}). "
-            f"Share that folder with {sa_email} as Editor to enable automatic Drive uploads."
+            f"WARNING: Cannot access Drive folder '{folder_id}' via {auth_label} ({exc}). "
+            f"Verify folder permissions and OAuth token."
         )
         return
 
