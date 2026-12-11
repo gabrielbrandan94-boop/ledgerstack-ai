@@ -1,112 +1,73 @@
 import os
 import json
-import time
-from datetime import date
-import requests
+import csv
+from datetime import datetime
+from google import genai
 
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-CANDIDATE_TOOLS = [
-    "Pilot (AI-Assisted Bookkeeping & Tax)",
-    "FloQast (AI Accounting Close & Reconciliation)",
-    "Docyt (AI Bookkeeping & Accounting Automation)",
-    "Trullion (AI Lease Accounting & Audit)",
-    "DataSnipper (Intelligent Audit & Excel Automation)"
-]
+PROMPT = """
+You are a senior accounting technology analyst advising US CPA and bookkeeping firms.
+Generate a JSON array of 15 verified, real-world AI software tools used in accounting, tax, audit, AP/AR, and month-end close in 2026.
 
-PROMPT_TEMPLATE = """
-You are an enterprise accounting software analyst. Return ONLY valid JSON (no markdown fences) matching this exact schema for the software "{tool_name}":
-{{
-  "id": "slug-format",
-  "name": "Official Name",
-  "category": "One concise accounting category",
-  "target_firm_size": "Target firm size",
-  "pricing_model": "Pricing model",
-  "starting_price_usd": 0,
-  "security_compliance": ["List known compliance standards or 'Unverified'"],
-  "integrations": ["Key accounting ERPs/ledgers"],
-  "summary": "One crisp sentence describing the core workflow.",
-  "roi_metric": "Conservative operational benefit without exaggerated claims.",
-  "is_pro_only": true,
-  "last_verified": "{today}"
-}}
-If starting price is not publicly listed, set starting_price_usd to 0 and pricing_model to "Custom Quote".
+Return ONLY valid JSON (no markdown fences) where each object has these exact keys:
+- "slug": url-friendly lowercase identifier (e.g., "vic-ai")
+- "name": official software name
+- "category": one of ["Accounts Payable", "Month-End Close", "Tax Research & Prep", "Bookkeeping Automation", "Audit & Compliance", "FP&A & Advisory"]
+- "starting_price_usd": integer monthly starting price in USD
+- "pricing_model": concise billing structure (e.g., "Per entity + volume tier, ~$450/mo typical")
+- "hidden_costs": onboarding, implementation, or seat minimum notes
+- "summary": 2-sentence objective summary of what it automates for a CPA firm
+- "integrations": array of ERP/accounting integrations (e.g., ["QuickBooks Online", "NetSuite", "Xero", "Sage Intacct"])
+- "security_compliance": array of verified certifications (e.g., ["SOC 2 Type II", "ISO 27001", "GDPR"])
+- "ai_data_privacy": explicit note on whether client financial data is excluded from LLM training
+- "implementation_time": realistic setup duration (e.g., "1-2 weeks with chart-of-accounts mapping")
+- "roi_metric": concrete time or cost reduction benchmark reported by firms
+- "target_firm_size": e.g., "10-100 staff CPA firms"
+- "is_pro_only": boolean (set false for the first 4 tools, true for the remaining 11 tools)
+- "last_verified": today's date in YYYY-MM-DD format
 """
 
-def save_tools(tools_list: list) -> None:
-    with open("tools.json", "w", encoding="utf-8") as f:
-        json.dump(tools_list, f, indent=2, ensure_ascii=False)
-
-def pick_active_flash_model() -> str:
-    resp = requests.get(f"{BASE_URL}/models?key={GEMINI_API_KEY}", timeout=20)
-    resp.raise_for_status()
-    models = resp.json().get("models", [])
-    excluded = ("omni", "exp", "image", "audio", "tts", "thinking", "computer")
-    candidates = [
-        m["name"] for m in models
-        if "flash" in m["name"].lower()
-        and not any(bad in m["name"].lower() for bad in excluded)
-        and "generateContent" in m.get("supportedGenerationMethods", [])
-    ]
-    if not candidates:
-        raise RuntimeError(f"No standard flash model found. Available: {[m['name'] for m in models]}")
-    lite = [c for c in candidates if "lite" in c.lower()]
-    chosen = sorted(lite, reverse=True)[0] if lite else sorted(candidates, reverse=True)[0]
-    print(f"Using active model: {chosen}")
-    return chosen
-
-def enrich_tool(model_name: str, tool_name: str) -> dict:
-    url = f"{BASE_URL}/{model_name}:generateContent?key={GEMINI_API_KEY}"
-    payload = {
-        "contents": [{
-            "parts": [{"text": PROMPT_TEMPLATE.format(tool_name=tool_name, today=str(date.today()))}]
-        }],
-        "generationConfig": {
-            "temperature": 0.1,
-            "responseMimeType": "application/json"
-        }
-    }
-    retryable_codes = {429, 500, 502, 503, 504}
-    for attempt in range(5):
-        resp = requests.post(url, json=payload, timeout=35)
-        if resp.status_code in retryable_codes:
-            wait = 20 * (attempt + 1)
-            print(f"HTTP {resp.status_code} on {tool_name} (attempt {attempt + 1}/5). Waiting {wait}s...")
-            time.sleep(wait)
-            continue
-        resp.raise_for_status()
-        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(raw_text)
-    raise RuntimeError(f"Exceeded retries on {tool_name} after repeated temporary errors")
-
 def main():
-    model_name = pick_active_flash_model()
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=PROMPT
+    )
+    raw = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+    tools = json.loads(raw)
 
-    with open("tools.json", "r", encoding="utf-8") as f:
-        existing = json.load(f)
+    for item in tools:
+        item["last_verified"] = today
 
-    existing_names = {item["name"].lower() for item in existing}
-    added_count = 0
+    # 1. Guardar JSON publico para la web
+    with open("tools.json", "w", encoding="utf-8") as f:
+        json.dump(tools, f, indent=2, ensure_ascii=False)
 
-    for candidate in CANDIDATE_TOOLS:
-        try:
-            enriched = enrich_tool(model_name, candidate)
-        except Exception as exc:
-            print(f"Skipped {candidate} due to error: {exc}")
-            save_tools(existing)
-            continue
+    # 2. Generar CSV Pro enriquecido (listo para subir/sincronizar en Drive)
+    csv_fields = [
+        "name", "category", "starting_price_usd", "pricing_model", "hidden_costs",
+        "summary", "integrations", "security_compliance", "ai_data_privacy",
+        "implementation_time", "roi_metric", "target_firm_size", "last_verified"
+    ]
+    with open("pro_database.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=csv_fields)
+        writer.writeheader()
+        for t in tools:
+            row = {k: t.get(k, "") for k in csv_fields}
+            row["integrations"] = ", ".join(t.get("integrations", []))
+            row["security_compliance"] = ", ".join(t.get("security_compliance", []))
+            writer.writerow(row)
 
-        if enriched["name"].lower() not in existing_names:
-            existing.append(enriched)
-            existing_names.add(enriched["name"].lower())
-            added_count += 1
-            save_tools(existing)
-            print(f"Added & saved: {enriched['name']}")
-        time.sleep(12)
+    # 3. Actualizar sitemap.xml automaticamente
+    base_url = "https://ledgerstack-ai.vercel.app"
+    urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
+    for t in tools:
+        urls.append(f"  <url><loc>{base_url}/?tool={t['slug']}</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>")
 
-    save_tools(existing)
-    print(f"Done. Added {added_count} new tools. Total: {len(existing)}")
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap)
 
 if __name__ == "__main__":
     main()
