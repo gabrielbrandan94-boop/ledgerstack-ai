@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install google-genai
+          pip install google-genai openpyxl
 
       - name: Run update script
         env:
@@ -34,6 +34,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add tools.json pro_database.csv sitemap.xml
-          git diff --staged --quiet || git commit -m "chore: update CPA AI directory and CSV"
+          git add tools.json pro_database.csv LedgerStack_AI_Pro_Database.xlsx sitemap.xml
+          git diff --staged --quiet || git commit -m "chore: update CPA AI directory, Excel workbook, and sitemap"
           git push
