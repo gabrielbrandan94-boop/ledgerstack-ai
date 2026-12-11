@@ -12,7 +12,7 @@ from googleapiclient.http import MediaFileUpload
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
-from openpyxl.chart import BarChart, Reference
+from openpyxl.chart import BarChart, DoughnutChart, Reference
 from openpyxl.worksheet.datavalidation import DataValidation
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -49,6 +49,15 @@ CATEGORIES = [
     "FP&A & Advisory",
 ]
 
+CATEGORY_PILLS = {
+    "Accounts Payable": ("DBEAFE", "1E40AF"),
+    "Month-End Close": ("E0E7FF", "3730A3"),
+    "Tax Research & Prep": ("FEF3C7", "92400E"),
+    "Bookkeeping Automation": ("D1FAE5", "065F46"),
+    "Audit & Compliance": ("FCE7F3", "9D174D"),
+    "FP&A & Advisory": ("CCFBF1", "115E59"),
+}
+
 
 def generate_with_retry(prompt, model="gemini-3.5-flash-lite", max_attempts=5):
     for attempt in range(1, max_attempts + 1):
@@ -65,10 +74,17 @@ def generate_with_retry(prompt, model="gemini-3.5-flash-lite", max_attempts=5):
             time.sleep(wait_seconds)
 
 
+def hide_unused_bounds(ws, last_col, last_row, max_scan_cols=30, max_scan_rows=200):
+    for c in range(last_col + 1, max_scan_cols + 1):
+        ws.column_dimensions[get_column_letter(c)].hidden = True
+    for r in range(last_row + 1, max_scan_rows + 1):
+        ws.row_dimensions[r].hidden = True
+
+
 def style_header_row(ws, row_idx, max_col):
     header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
     header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    thin_side = Side(style="thin", color="334155")
+    thin_side = Side(style="thin", color="1E293B")
     border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
     for col in range(1, max_col + 1):
@@ -77,17 +93,21 @@ def style_header_row(ws, row_idx, max_col):
         cell.font = header_font
         cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
         cell.border = border
-    ws.row_dimensions[row_idx].height = 26
+    ws.row_dimensions[row_idx].height = 28
 
 
-def auto_fit_columns(ws, min_width=14, max_width=48):
-    for col in ws.columns:
-        col_letter = get_column_letter(col[0].column)
+def auto_fit_columns(ws, min_width=14, max_width=46):
+    for col_idx in range(1, ws.max_column + 1):
+        col_letter = get_column_letter(col_idx)
+        if ws.column_dimensions[col_letter].hidden:
+            continue
         max_len = 0
-        for cell in col:
-            val = str(cell.value or "")
+        for row_idx in range(1, ws.max_row + 1):
+            if ws.row_dimensions[row_idx].hidden:
+                continue
+            val = str(ws.cell(row=row_idx, column=col_idx).value or "")
             if val.startswith("="):
-                val = "123456789012"
+                val = "1234567890"
             first_line = max((len(line) for line in val.splitlines()), default=0)
             if first_line > max_len:
                 max_len = first_line
@@ -97,15 +117,19 @@ def auto_fit_columns(ws, min_width=14, max_width=48):
 def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database.xlsx"):
     wb = openpyxl.Workbook()
 
+    navy_banner = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+    emerald_banner = PatternFill(start_color="065F46", end_color="065F46", fill_type="solid")
     zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
     white_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
     accent_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
     selector_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
-    title_font = Font(name="Calibri", size=16, bold=True, color="0F172A")
-    subtitle_font = Font(name="Calibri", size=10, italic=True, color="475569")
-    section_font = Font(name="Calibri", size=12, bold=True, color="065F46")
+
+    banner_title_font = Font(name="Calibri", size=15, bold=True, color="FFFFFF")
+    banner_sub_font = Font(name="Calibri", size=10, italic=True, color="CBD5E1")
+    section_font = Font(name="Calibri", size=12, bold=True, color="0F172A")
     body_font = Font(name="Calibri", size=10, color="1E293B")
     bold_body = Font(name="Calibri", size=10, bold=True, color="0F172A")
+
     thin_border = Border(
         left=Side(style="thin", color="E2E8F0"),
         right=Side(style="thin", color="E2E8F0"),
@@ -119,48 +143,59 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         bottom=Side(style="medium", color="D97706"),
     )
 
+    last_data_row = len(tools) + 1
+
+    # 1. EXECUTIVE SUMMARY (Clean dashboard + Column Chart)
     ws_sum = wb.active
     ws_sum.title = "Executive_Summary"
-    ws_sum.views.sheetView[0].showGridLines = True
+    ws_sum.views.sheetView[0].showGridLines = False
 
+    ws_sum.merge_cells("B2:L2")
     ws_sum["B2"] = "LEDGERSTACK AI PRO — CPA SOFTWARE INTELLIGENCE"
-    ws_sum["B2"].font = title_font
-    ws_sum["B3"] = f"Verified Intelligence Workbook | Last Updated: {today_str} | Currency: USD"
-    ws_sum["B3"].font = subtitle_font
+    ws_sum["B2"].font = banner_title_font
+    ws_sum["B2"].fill = navy_banner
+    ws_sum["B2"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws_sum.row_dimensions[2].height = 34
 
-    kpi_headers = ["Total Audited Tools", "Avg. Starting Price / Mo", "SOC 2 Type II Coverage"]
-    kpi_formulas = [
-        "=COUNTA(Full_Database!A2:A100)",
-        "=AVERAGE(Full_Database!C2:C100)",
-        '=COUNTIF(Full_Database!H2:H100,"*SOC 2 Type II*")/COUNTA(Full_Database!A2:A100)',
+    ws_sum.merge_cells("B3:L3")
+    ws_sum["B3"] = f"Weekly Verified Intelligence | Updated: {today_str} | Currency: USD"
+    ws_sum["B3"].font = banner_sub_font
+    ws_sum["B3"].fill = navy_banner
+    ws_sum["B3"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws_sum.row_dimensions[3].height = 20
+
+    kpi_specs = [
+        ("B", "D", "AUDITED TOOLS", f"=COUNTA(Full_Database!A2:A{last_data_row})", "#,##0", "065F46", "ECFDF5"),
+        ("E", "G", "AVG. STARTING PRICE / MO", f"=AVERAGE(Full_Database!C2:C{last_data_row})", "$#,##0", "92400E", "FEF3C7"),
+        ("H", "J", "SOC 2 TYPE II COVERAGE", f'=COUNTIF(Full_Database!H2:H{last_data_row},"*SOC 2 Type II*")/COUNTA(Full_Database!A2:A{last_data_row})', "0.0%", "1E40AF", "DBEAFE"),
     ]
-    kpi_formats = ["#,##0", "$#,##0", "0.0%"]
+    ws_sum.row_dimensions[5].height = 18
+    ws_sum.row_dimensions[6].height = 30
+    for start_c, end_c, lbl, formula, fmt, fg_hex, bg_hex in kpi_specs:
+        ws_sum.merge_cells(f"{start_c}5:{end_c}5")
+        ws_sum.merge_cells(f"{start_c}6:{end_c}6")
+        c_lbl = ws_sum[f"{start_c}5"]
+        c_lbl.value = lbl
+        c_lbl.font = Font(name="Calibri", size=9, bold=True, color=fg_hex)
+        c_lbl.fill = PatternFill(start_color=bg_hex, end_color=bg_hex, fill_type="solid")
+        c_lbl.alignment = Alignment(horizontal="center", vertical="center")
 
-    for idx, (label, formula, num_fmt) in enumerate(zip(kpi_headers, kpi_formulas, kpi_formats), start=2):
-        lbl_cell = ws_sum.cell(row=5, column=idx, value=label)
-        lbl_cell.font = Font(name="Calibri", size=9, bold=True, color="065F46")
-        lbl_cell.fill = accent_fill
-        lbl_cell.alignment = Alignment(horizontal="center", vertical="center")
-        lbl_cell.border = thin_border
-
-        val_cell = ws_sum.cell(row=6, column=idx, value=formula)
-        val_cell.font = Font(name="Calibri", size=14, bold=True, color="0F172A")
-        val_cell.fill = white_fill
-        val_cell.alignment = Alignment(horizontal="center", vertical="center")
-        val_cell.number_format = num_fmt
-        val_cell.border = thin_border
-
-    ws_sum.row_dimensions[5].height = 20
-    ws_sum.row_dimensions[6].height = 28
+        c_val = ws_sum[f"{start_c}6"]
+        c_val.value = formula
+        c_val.font = Font(name="Calibri", size=15, bold=True, color="0F172A")
+        c_val.fill = white_fill
+        c_val.alignment = Alignment(horizontal="center", vertical="center")
+        c_val.number_format = fmt
 
     ws_sum["B8"] = "Category Breakdown & Pricing Benchmarks"
     ws_sum["B8"].font = section_font
+    ws_sum.row_dimensions[8].height = 22
 
-    cat_headers = ["Category", "Tools Count", "Avg. Starting Price ($/mo)", "SOC 2 Type II Count"]
+    cat_headers = ["Category", "Tools", "Avg. $/Mo", "SOC 2"]
     for idx, text in enumerate(cat_headers, start=2):
         c = ws_sum.cell(row=9, column=idx, value=text)
         c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-        c.fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+        c.fill = emerald_banner
         c.alignment = Alignment(horizontal="center" if idx > 2 else "left", vertical="center")
         c.border = thin_border
     ws_sum.row_dimensions[9].height = 24
@@ -169,33 +204,33 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     for offset, cat_name in enumerate(CATEGORIES):
         r = start_cat_row + offset
         fill = zebra_fill if offset % 2 == 1 else white_fill
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
 
         c_cat = ws_sum.cell(row=r, column=2, value=cat_name)
-        c_cnt = ws_sum.cell(row=r, column=3, value=f'=COUNTIF(Full_Database!$B$2:$B$100, B{r})')
-        c_avg = ws_sum.cell(row=r, column=4, value=f'=IFERROR(AVERAGEIF(Full_Database!$B$2:$B$100, B{r}, Full_Database!$C$2:$C$100), 0)')
-        c_soc = ws_sum.cell(row=r, column=5, value=f'=COUNTIFS(Full_Database!$B$2:$B$100, B{r}, Full_Database!$H$2:$H$100, "*SOC 2 Type II*")')
+        c_cnt = ws_sum.cell(row=r, column=3, value=f'=COUNTIF(Full_Database!$B$2:$B${last_data_row}, B{r})')
+        c_avg = ws_sum.cell(row=r, column=4, value=f'=IFERROR(AVERAGEIF(Full_Database!$B$2:$B${last_data_row}, B{r}, Full_Database!$C$2:$C${last_data_row}), 0)')
+        c_soc = ws_sum.cell(row=r, column=5, value=f'=COUNTIFS(Full_Database!$B$2:$B${last_data_row}, B{r}, Full_Database!$H$2:$H${last_data_row}, "*SOC 2 Type II*")')
 
-        c_cat.font = bold_body
-        c_cnt.font = body_font
-        c_avg.font = body_font
-        c_soc.font = body_font
+        c_cat.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+        c_cat.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+        c_cat.border = thin_border
 
-        c_cnt.alignment = Alignment(horizontal="center")
-        c_avg.alignment = Alignment(horizontal="right")
-        c_soc.alignment = Alignment(horizontal="center")
+        for cell in (c_cnt, c_avg, c_soc):
+            cell.font = body_font
+            cell.fill = fill
+            cell.border = thin_border
 
+        c_cnt.alignment = Alignment(horizontal="center", vertical="center")
+        c_avg.alignment = Alignment(horizontal="right", vertical="center")
+        c_soc.alignment = Alignment(horizontal="center", vertical="center")
         c_cnt.number_format = "#,##0"
         c_avg.number_format = "$#,##0"
         c_soc.number_format = "#,##0"
-
-        for cell in (c_cat, c_cnt, c_avg, c_soc):
-            cell.fill = fill
-            cell.border = thin_border
-        ws_sum.row_dimensions[r].height = 20
+        ws_sum.row_dimensions[r].height = 21
 
     end_cat_row = start_cat_row + len(CATEGORIES) - 1
     tot_row = end_cat_row + 1
-    ws_sum.cell(row=tot_row, column=2, value="Total / Overall Average").font = bold_body
+    ws_sum.cell(row=tot_row, column=2, value="Total / Average")
     ws_sum.cell(row=tot_row, column=3, value=f"=SUM(C{start_cat_row}:C{end_cat_row})").number_format = "#,##0"
     ws_sum.cell(row=tot_row, column=4, value=f"=AVERAGE(D{start_cat_row}:D{end_cat_row})").number_format = "$#,##0"
     ws_sum.cell(row=tot_row, column=5, value=f"=SUM(E{start_cat_row}:E{end_cat_row})").number_format = "#,##0"
@@ -205,97 +240,119 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         cell.fill = accent_fill
         cell.border = thin_border
         if col > 2:
-            cell.alignment = Alignment(horizontal="right" if col == 4 else "center")
-    ws_sum.row_dimensions[tot_row].height = 22
+            cell.alignment = Alignment(horizontal="right" if col == 4 else "center", vertical="center")
+    ws_sum.row_dimensions[tot_row].height = 23
 
-    chart = BarChart()
-    chart.type = "col"
-    chart.style = 10
-    chart.title = "Avg. Starting Monthly Price by Category (USD)"
-    chart.y_axis.title = "USD / Month"
-    chart.x_axis.title = "Category"
-    chart.legend = None
-    chart.width = 18
-    chart.height = 10
+    col_chart = BarChart()
+    col_chart.type = "col"
+    col_chart.style = 11
+    col_chart.title = "Avg. Starting Price by Category (USD/mo)"
+    col_chart.y_axis.title = "USD / Month"
+    col_chart.x_axis.title = None
+    col_chart.legend = None
+    col_chart.width = 19
+    col_chart.height = 10.5
+    col_chart.add_data(Reference(ws_sum, min_col=4, min_row=9, max_row=end_cat_row), titles_from_data=True)
+    col_chart.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
+    ws_sum.add_chart(col_chart, "G8")
 
-    data_ref = Reference(ws_sum, min_col=4, min_row=9, max_row=end_cat_row)
-    cats_ref = Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row)
-    chart.add_data(data_ref, titles_from_data=True)
-    chart.set_categories(cats_ref)
-    ws_sum.add_chart(chart, "G5")
+    hide_unused_bounds(ws_sum, last_col=12, last_row=22)
 
+    # 2. TOOL INSPECTOR (Focused single-tool card with dropdown)
     ws_insp = wb.create_sheet(title="Tool_Inspector")
-    ws_insp.views.sheetView[0].showGridLines = True
+    ws_insp.views.sheetView[0].showGridLines = False
 
-    ws_insp["B2"] = "SINGLE TOOL DEEP-DIVE INSPECTOR"
-    ws_insp["B2"].font = title_font
-    ws_insp["B3"] = "Select a software tool from the dropdown below to inspect its full CPA brief."
-    ws_insp["B3"].font = subtitle_font
+    ws_insp.merge_cells("B2:D2")
+    ws_insp["B2"] = "SINGLE TOOL INSPECTOR"
+    ws_insp["B2"].font = banner_title_font
+    ws_insp["B2"].fill = navy_banner
+    ws_insp["B2"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws_insp.row_dimensions[2].height = 32
 
-    ws_insp["B5"] = "Selected Tool:"
-    ws_insp["B5"].font = Font(name="Calibri", size=11, bold=True, color="0F172A")
+    ws_insp.merge_cells("B3:D3")
+    ws_insp["B3"] = "Pick a software tool from the selector cell below to view its complete CPA profile."
+    ws_insp["B3"].font = banner_sub_font
+    ws_insp["B3"].fill = navy_banner
+    ws_insp["B3"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws_insp.row_dimensions[3].height = 20
+
+    ws_insp["B5"] = "Selected Software"
+    ws_insp["B5"].font = Font(name="Calibri", size=11, bold=True, color="065F46")
     ws_insp["B5"].fill = accent_fill
-    ws_insp["B5"].alignment = Alignment(horizontal="left", vertical="center")
+    ws_insp["B5"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws_insp["B5"].border = thin_border
 
+    ws_insp.merge_cells("C5:D5")
     default_tool = tools[0]["name"] if tools else ""
     ws_insp["C5"] = default_tool
-    ws_insp["C5"].font = Font(name="Calibri", size=11, bold=True, color="0F172A")
+    ws_insp["C5"].font = Font(name="Calibri", size=12, bold=True, color="0F172A")
     ws_insp["C5"].fill = selector_fill
-    ws_insp["C5"].alignment = Alignment(horizontal="left", vertical="center")
+    ws_insp["C5"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws_insp["C5"].border = selector_border
-    ws_insp.row_dimensions[5].height = 26
+    ws_insp["D5"].border = selector_border
+    ws_insp.row_dimensions[5].height = 28
 
     dv = DataValidation(
         type="list",
-        formula1="=Full_Database!$A$2:$A$100",
+        formula1=f"=Full_Database!$A$2:$A${last_data_row}",
         allow_blank=False,
     )
     dv.promptTitle = "Select Tool"
-    dv.prompt = "Choose a software tool (e.g., Vic.ai or FloQast) to load its profile."
+    dv.prompt = "Choose a tool (e.g., Vic.ai or FloQast) to inspect its profile."
     ws_insp.add_data_validation(dv)
     dv.add(ws_insp["C5"])
 
     inspector_fields = [
         ("Category", 2, "@", 24),
         ("Starting Price (USD/mo)", 3, "$#,##0", 24),
-        ("Pricing Model", 4, "@", 34),
-        ("Hidden / Onboarding Costs", 5, "@", 36),
-        ("CPA Workflow Summary", 6, "@", 54),
-        ("ERP Integrations", 7, "@", 36),
-        ("Security & Compliance", 8, "@", 36),
-        ("AI Data Privacy & Training Policy", 9, "@", 54),
-        ("Implementation Time", 10, "@", 34),
-        ("Reported ROI Benchmark", 11, "@", 44),
-        ("Target Firm Size", 12, "@", 30),
+        ("Pricing Model", 4, "@", 32),
+        ("Hidden / Onboarding Costs", 5, "@", 34),
+        ("CPA Workflow Summary", 6, "@", 52),
+        ("ERP Integrations", 7, "@", 34),
+        ("Security & Compliance", 8, "@", 34),
+        ("AI Data Privacy & Training Policy", 9, "@", 52),
+        ("Implementation Time", 10, "@", 32),
+        ("Reported ROI Benchmark", 11, "@", 42),
+        ("Target Firm Size", 12, "@", 28),
         ("Last Verified", 13, "@", 22),
     ]
 
     for idx, (label, col_idx, num_fmt, row_h) in enumerate(inspector_fields, start=7):
         fill = zebra_fill if idx % 2 == 1 else white_fill
+        ws_insp.merge_cells(start_row=idx, start_column=3, end_row=idx, end_column=4)
+
         lbl = ws_insp.cell(row=idx, column=2, value=label)
         lbl.font = bold_body
         lbl.fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
-        lbl.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+        lbl.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True, indent=1)
         lbl.border = thin_border
 
         col_let = get_column_letter(col_idx)
         formula = (
             f'=IF($C$5="","",IFERROR('
-            f'INDEX(Full_Database!${col_let}$2:${col_let}$100,MATCH($C$5,Full_Database!$A$2:$A$100,0)),'
+            f'INDEX(Full_Database!${col_let}$2:${col_let}${last_data_row},MATCH($C$5,Full_Database!$A$2:$A${last_data_row},0)),'
             f'"Not found"))'
         )
         val = ws_insp.cell(row=idx, column=3, value=formula)
-        val.font = body_font
+        val.font = bold_body if col_idx == 3 else body_font
         val.fill = fill
         val.border = thin_border
+        ws_insp.cell(row=idx, column=4).fill = fill
+        ws_insp.cell(row=idx, column=4).border = thin_border
+
         if num_fmt != "@":
             val.number_format = num_fmt
-            val.alignment = Alignment(horizontal="left", vertical="top")
+            val.alignment = Alignment(horizontal="left", vertical="top", indent=1)
         else:
             val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
         ws_insp.row_dimensions[idx].height = row_h
 
+    ws_insp.column_dimensions["B"].width = 32
+    ws_insp.column_dimensions["C"].width = 34
+    ws_insp.column_dimensions["D"].width = 34
+    hide_unused_bounds(ws_insp, last_col=4, last_row=20)
+
+    # 3. FULL DATABASE (Complete catalog with category color badges)
     ws_full = wb.create_sheet(title="Full_Database")
     ws_full.views.sheetView[0].showGridLines = True
     full_headers = [
@@ -307,13 +364,16 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     ws_full.append(full_headers)
     style_header_row(ws_full, 1, len(full_headers))
     ws_full.freeze_panes = "A2"
-    ws_full.auto_filter.ref = f"A1:M{len(tools) + 1}"
+    ws_full.auto_filter.ref = f"A1:M{last_data_row}"
 
     for idx, t in enumerate(tools, start=2):
         fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
+
         row_vals = [
             t.get("name", ""),
-            t.get("category", ""),
+            cat_name,
             int(t.get("starting_price_usd", 0) or 0),
             t.get("pricing_model", ""),
             t.get("hidden_costs", ""),
@@ -334,10 +394,17 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.fill = fill
             cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
-            if col == 3:
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+            elif col == 3:
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
+    auto_fit_columns(ws_full)
+    hide_unused_bounds(ws_full, last_col=len(full_headers), last_row=last_data_row)
+
+    # 4. COMPLIANCE & ERP MATRIX + DOUGHNUT CHART
     ws_comp = wb.create_sheet(title="Compliance_&_ERP_Matrix")
     ws_comp.views.sheetView[0].showGridLines = True
     comp_headers = [
@@ -350,9 +417,11 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
     for idx, t in enumerate(tools, start=2):
         fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
         vals = [
             t.get("name", ""),
-            t.get("category", ""),
+            cat_name,
             ", ".join(t.get("security_compliance", [])),
             t.get("ai_data_privacy", ""),
             ", ".join(t.get("integrations", [])),
@@ -366,7 +435,23 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.fill = fill
             cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
 
+    auto_fit_columns(ws_comp)
+
+    doughnut = DoughnutChart()
+    doughnut.title = "Tools Mix by Category"
+    doughnut.style = 10
+    doughnut.width = 16
+    doughnut.height = 10
+    doughnut.add_data(Reference(ws_sum, min_col=3, min_row=9, max_row=end_cat_row), titles_from_data=True)
+    doughnut.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
+    ws_comp.add_chart(doughnut, f"A{last_data_row + 2}")
+    hide_unused_bounds(ws_comp, last_col=len(comp_headers), last_row=last_data_row + 22)
+
+    # 5. PRICING & ROI BENCHMARKS + HORIZONTAL BAR CHART
     ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
     ws_roi.views.sheetView[0].showGridLines = True
     roi_headers = [
@@ -379,9 +464,11 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
     for idx, t in enumerate(tools, start=2):
         fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
         vals = [
             t.get("name", ""),
-            t.get("category", ""),
+            cat_name,
             int(t.get("starting_price_usd", 0) or 0),
             t.get("pricing_model", ""),
             t.get("hidden_costs", ""),
@@ -396,15 +483,28 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.fill = fill
             cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
-            if col == 3:
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name="Calibri", size=10, bold=True, color=pill_fg)
+            elif col == 3:
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
-    for sheet in wb.worksheets:
-        auto_fit_columns(sheet)
+    auto_fit_columns(ws_roi)
 
-    ws_insp.column_dimensions["B"].width = 34
-    ws_insp.column_dimensions["C"].width = 62
+    bar_h = BarChart()
+    bar_h.type = "bar"
+    bar_h.style = 12
+    bar_h.title = "Starting Monthly Price by Tool (USD)"
+    bar_h.x_axis.title = "USD / Month"
+    bar_h.y_axis.title = None
+    bar_h.legend = None
+    bar_h.width = 20
+    bar_h.height = 12
+    bar_h.add_data(Reference(ws_roi, min_col=3, min_row=1, max_row=last_data_row), titles_from_data=True)
+    bar_h.set_categories(Reference(ws_roi, min_col=1, min_row=2, max_row=last_data_row))
+    ws_roi.add_chart(bar_h, f"A{last_data_row + 2}")
+    hide_unused_bounds(ws_roi, last_col=len(roi_headers), last_row=last_data_row + 26)
 
     wb.save(filename)
 
