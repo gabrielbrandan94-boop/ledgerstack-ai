@@ -1,15 +1,15 @@
-name: Weekly Directory AI Update
+name: Update Directory Weekly
 
 on:
   schedule:
-    - cron: "0 12 * * 1" # Every Monday at 12:00 UTC
-  workflow_dispatch: # Allows you to test it with 1 click whenever you want
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-tools:
+  update:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,17 +21,19 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install requests
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-genai
 
-      - name: Run AI enrichment script
+      - name: Run update script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python update_directory.py
 
-      - name: Commit and push updated tools.json
+      - name: Commit and push changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action Bot"
-          git add tools.json
-          git diff --staged --quiet || git commit -m "chore: automated weekly directory update"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools.json pro_database.csv sitemap.xml
+          git diff --staged --quiet || git commit -m "chore: update CPA AI directory and CSV"
           git push
