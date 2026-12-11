@@ -398,3 +398,296 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
         col_let = get_column_letter(col_idx)
         formula = (
+            f'=IF($C$5="","",IFERROR('
+            f'INDEX(Full_Database!${col_let}$2:${col_let}${last_data_row},MATCH($C$5,Full_Database!$A$2:$A${last_data_row},0)),'
+            f'"Not found"))'
+        )
+        val = ws_insp.cell(row=idx, column=3, value=formula)
+        val.font = bold_body if col_idx == 3 else body_font
+        val.fill = fill
+        ws_insp.cell(row=idx, column=4).fill = fill
+
+        if num_fmt != "@":
+            val.number_format = num_fmt
+            val.alignment = Alignment(horizontal="left", vertical="top", indent=1)
+        else:
+            val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+
+    apply_table_borders(ws_insp, 7, 7 + len(inspector_fields) - 1, 2, 4)
+    insp_widths = {2: 34, 3: 46, 4: 46}
+    fit_columns_and_rows(ws_insp, start_row=7, col_widths=insp_widths, line_height=18, pad_pt=18)
+    hide_unused_bounds(ws_insp, last_col=4, last_row=20)
+
+    # 3. FULL DATABASE
+    ws_full = wb.create_sheet(title="Full_Database")
+    ws_full.views.sheetView[0].showGridLines = True
+    full_headers = [
+        "Software Name", "Category", "Starting Price (USD/mo)", "Pricing Model",
+        "Hidden / Onboarding Costs", "CPA Workflow Summary", "ERP Integrations",
+        "Security & Compliance", "AI Data Privacy & Training Policy",
+        "Implementation Time", "Reported ROI Benchmark", "Target Firm Size", "Last Verified"
+    ]
+    ws_full.append(full_headers)
+    style_header_row(ws_full, 1, len(full_headers))
+    ws_full.freeze_panes = "A2"
+    ws_full.auto_filter.ref = f"A1:M{last_data_row}"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
+
+        row_vals = [
+            t.get("name", ""),
+            cat_name,
+            int(t.get("starting_price_usd", 0) or 0),
+            t.get("pricing_model", ""),
+            t.get("hidden_costs", ""),
+            t.get("summary", ""),
+            ", ".join(t.get("integrations", [])),
+            ", ".join(t.get("security_compliance", [])),
+            t.get("ai_data_privacy", ""),
+            t.get("implementation_time", ""),
+            t.get("roi_metric", ""),
+            t.get("target_firm_size", ""),
+            t.get("last_verified", today_str),
+        ]
+        ws_full.append(row_vals)
+        for col in range(1, len(full_headers) + 1):
+            cell = ws_full.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
+            elif col == 3:
+                cell.number_format = "$#,##0"
+                cell.alignment = Alignment(horizontal="right", vertical="top")
+
+    apply_table_borders(ws_full, 1, last_data_row, 1, len(full_headers))
+    full_widths = {
+        1: 24, 2: 26, 3: 20, 4: 36, 5: 38, 6: 52,
+        7: 38, 8: 32, 9: 52, 10: 32, 11: 42, 12: 28, 13: 16
+    }
+    fit_columns_and_rows(ws_full, start_row=2, col_widths=full_widths, line_height=17.5, pad_pt=18)
+    ws_full.conditional_formatting.add(
+        f"C2:C{last_data_row}",
+        DataBarRule(start_type="min", end_type="max", color="10B981", showValue=True),
+    )
+    hide_unused_bounds(ws_full, last_col=len(full_headers), last_row=last_data_row)
+
+    # 4. COMPLIANCE & ERP MATRIX + DOUGHNUT CHART
+    ws_comp = wb.create_sheet(title="Compliance_&_ERP_Matrix")
+    ws_comp.views.sheetView[0].showGridLines = True
+    comp_headers = [
+        "Software Name", "Category", "Security & Compliance",
+        "AI Data Privacy & Training Policy", "ERP Integrations", "Implementation Time"
+    ]
+    ws_comp.append(comp_headers)
+    style_header_row(ws_comp, 1, len(comp_headers))
+    ws_comp.freeze_panes = "A2"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
+        vals = [
+            t.get("name", ""),
+            cat_name,
+            ", ".join(t.get("security_compliance", [])),
+            t.get("ai_data_privacy", ""),
+            ", ".join(t.get("integrations", [])),
+            t.get("implementation_time", ""),
+        ]
+        ws_comp.append(vals)
+        for col in range(1, len(comp_headers) + 1):
+            cell = ws_comp.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
+
+    apply_table_borders(ws_comp, 1, last_data_row, 1, len(comp_headers))
+    comp_widths = {1: 24, 2: 26, 3: 34, 4: 52, 5: 40, 6: 34}
+    fit_columns_and_rows(ws_comp, start_row=2, col_widths=comp_widths, line_height=17.5, pad_pt=18)
+
+    doughnut = DoughnutChart()
+    doughnut.title = "Tools Mix by Accounting Category"
+    doughnut.style = 10
+    doughnut.width = 19
+    doughnut.height = 12
+    doughnut.dataLabels = DataLabelList()
+    doughnut.dataLabels.showPercent = True
+    doughnut.dataLabels.showCatName = True
+    doughnut.add_data(Reference(ws_sum, min_col=3, min_row=9, max_row=end_cat_row), titles_from_data=True)
+    doughnut.set_categories(Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row))
+    ws_comp.add_chart(doughnut, f"A{last_data_row + 2}")
+    hide_unused_bounds(ws_comp, last_col=len(comp_headers), last_row=last_data_row + 25)
+
+    # 5. PRICING & ROI BENCHMARKS + HORIZONTAL BAR CHART
+    ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
+    ws_roi.views.sheetView[0].showGridLines = True
+    roi_headers = [
+        "Software Name", "Category", "Starting Price (USD/mo)",
+        "Pricing Model", "Hidden / Onboarding Costs", "Reported ROI Benchmark", "Target Firm Size"
+    ]
+    ws_roi.append(roi_headers)
+    style_header_row(ws_roi, 1, len(roi_headers))
+    ws_roi.freeze_panes = "A2"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        cat_name = t.get("category", "")
+        pill_bg, pill_fg = CATEGORY_PILLS.get(cat_name, ("F1F5F9", "0F172A"))
+        vals = [
+            t.get("name", ""),
+            cat_name,
+            int(t.get("starting_price_usd", 0) or 0),
+            t.get("pricing_model", ""),
+            t.get("hidden_costs", ""),
+            t.get("roi_metric", ""),
+            t.get("target_firm_size", ""),
+        ]
+        ws_roi.append(vals)
+        for col in range(1, len(roi_headers) + 1):
+            cell = ws_roi.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 2:
+                cell.fill = PatternFill(start_color=pill_bg, end_color=pill_bg, fill_type="solid")
+                cell.font = Font(name=FONT_FAMILY, size=10, bold=True, color=pill_fg)
+            elif col == 3:
+                cell.number_format = "$#,##0"
+                cell.alignment = Alignment(horizontal="right", vertical="top")
+
+    apply_table_borders(ws_roi, 1, last_data_row, 1, len(roi_headers))
+    roi_widths = {1: 24, 2: 26, 3: 20, 4: 38, 5: 40, 6: 44, 7: 30}
+    fit_columns_and_rows(ws_roi, start_row=2, col_widths=roi_widths, line_height=17.5, pad_pt=18)
+
+    bar_h = BarChart()
+    bar_h.type = "bar"
+    bar_h.style = 12
+    bar_h.title = "Starting Monthly Price by Tool (USD)"
+    bar_h.x_axis.title = "USD / Month"
+    bar_h.y_axis.title = None
+    bar_h.legend = None
+    bar_h.width = 22
+    bar_h.height = 13
+    bar_h.dataLabels = DataLabelList()
+    bar_h.dataLabels.showVal = True
+    bar_h.add_data(Reference(ws_roi, min_col=3, min_row=1, max_row=last_data_row), titles_from_data=True)
+    bar_h.set_categories(Reference(ws_roi, min_col=1, min_row=2, max_row=last_data_row))
+    ws_roi.add_chart(bar_h, f"A{last_data_row + 2}")
+    hide_unused_bounds(ws_roi, last_col=len(roi_headers), last_row=last_data_row + 29)
+
+    wb.save(filename)
+
+
+def upload_to_google_drive(filepath, folder_id):
+    raw_creds = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+    if not raw_creds:
+        print("GDRIVE_SERVICE_ACCOUNT_JSON not set; skipping Google Drive sync.")
+        return
+
+    creds_info = json.loads(raw_creds)
+    sa_email = creds_info.get("client_email", "(unknown)")
+    creds = service_account.Credentials.from_service_account_info(
+        creds_info,
+        scopes=["https://www.googleapis.com/auth/drive"],
+    )
+    drive_service = build("drive", "v3", credentials=creds)
+
+    try:
+        folder_meta = drive_service.files().get(
+            fileId=folder_id,
+            fields="id, name, mimeType",
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Connected to Drive folder '{folder_meta.get('name')}' as {sa_email}")
+    except HttpError as exc:
+        print(
+            f"WARNING: Cannot access Drive folder '{folder_id}' as {sa_email} ({exc}). "
+            f"Share that folder with {sa_email} as Editor to enable automatic Drive uploads."
+        )
+        return
+
+    filename = os.path.basename(filepath)
+    media = MediaFileUpload(
+        filepath,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        resumable=True,
+    )
+
+    query = f"name = '{filename}' and '{folder_id}' in parents and trashed = false"
+    existing = drive_service.files().list(
+        q=query,
+        fields="files(id, name)",
+        includeItemsFromAllDrives=True,
+        supportsAllDrives=True,
+    ).execute().get("files", [])
+
+    if existing:
+        file_id = existing[0]["id"]
+        drive_service.files().update(
+            fileId=file_id,
+            media_body=media,
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Updated existing Google Drive file: {filename} ({file_id})")
+    else:
+        metadata = {"name": filename, "parents": [folder_id]}
+        created = drive_service.files().create(
+            body=metadata,
+            media_body=media,
+            fields="id",
+            supportsAllDrives=True,
+        ).execute()
+        print(f"Uploaded new Google Drive file: {filename} ({created.get('id')})")
+
+
+def main():
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    response = generate_with_retry(PROMPT, model="gemini-3.5-flash-lite", max_attempts=5)
+    raw = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+    tools = json.loads(raw)
+
+    for item in tools:
+        item["last_verified"] = today
+
+    with open("tools.json", "w", encoding="utf-8") as f:
+        json.dump(tools, f, indent=2, ensure_ascii=False)
+
+    csv_fields = [
+        "name", "category", "starting_price_usd", "pricing_model", "hidden_costs",
+        "summary", "integrations", "security_compliance", "ai_data_privacy",
+        "implementation_time", "roi_metric", "target_firm_size", "last_verified"
+    ]
+    with open("pro_database.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=csv_fields)
+        writer.writeheader()
+        for t in tools:
+            row = {k: t.get(k, "") for k in csv_fields}
+            row["integrations"] = ", ".join(t.get("integrations", []))
+            row["security_compliance"] = ", ".join(t.get("security_compliance", []))
+            writer.writerow(row)
+
+    xlsx_file = "LedgerStack_AI_Pro_Database.xlsx"
+    build_excel_workbook(tools, today, xlsx_file)
+    upload_to_google_drive(xlsx_file, DRIVE_FOLDER_ID)
+
+    base_url = "https://ledgerstack-ai.vercel.app"
+    urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
+    for t in tools:
+        urls.append(f"  <url><loc>{base_url}/?tool={t['slug']}</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>")
+
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap)
+
+
+if __name__ == "__main__":
+    main()
