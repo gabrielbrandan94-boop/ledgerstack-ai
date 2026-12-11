@@ -1,8 +1,12 @@
 import os
 import json
 import csv
-from datetime import datetime
+from datetime import datetime, timezone
 from google import genai
+import openpyxl
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.chart import BarChart, Reference
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
@@ -28,8 +32,280 @@ Return ONLY valid JSON (no markdown fences) where each object has these exact ke
 - "last_verified": today's date in YYYY-MM-DD format
 """
 
+CATEGORIES = [
+    "Accounts Payable",
+    "Month-End Close",
+    "Tax Research & Prep",
+    "Bookkeeping Automation",
+    "Audit & Compliance",
+    "FP&A & Advisory",
+]
+
+
+def style_header_row(ws, row_idx, max_col):
+    header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    thin_side = Side(style="thin", color="334155")
+    border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+    for col in range(1, max_col + 1):
+        cell = ws.cell(row=row_idx, column=col)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        cell.border = border
+    ws.row_dimensions[row_idx].height = 26
+
+
+def auto_fit_columns(ws, min_width=14, max_width=46):
+    for col in ws.columns:
+        col_letter = get_column_letter(col[0].column)
+        max_len = 0
+        for cell in col:
+            val = str(cell.value or "")
+            if val.startswith("="):
+                val = "12345678"
+            first_line = max((len(line) for line in val.splitlines()), default=0)
+            if first_line > max_len:
+                max_len = first_line
+        ws.column_dimensions[col_letter].width = max(min_width, min(max_width, max_len + 4))
+
+
+def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database.xlsx"):
+    wb = openpyxl.Workbook()
+
+    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    white_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
+    accent_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
+    title_font = Font(name="Calibri", size=16, bold=True, color="0F172A")
+    subtitle_font = Font(name="Calibri", size=10, italic=True, color="475569")
+    section_font = Font(name="Calibri", size=12, bold=True, color="065F46")
+    body_font = Font(name="Calibri", size=10, color="1E293B")
+    bold_body = Font(name="Calibri", size=10, bold=True, color="0F172A")
+    thin_border = Border(
+        left=Side(style="thin", color="E2E8F0"),
+        right=Side(style="thin", color="E2E8F0"),
+        top=Side(style="thin", color="E2E8F0"),
+        bottom=Side(style="thin", color="E2E8F0"),
+    )
+
+    ws_sum = wb.active
+    ws_sum.title = "Executive_Summary"
+    ws_sum.views.sheetView[0].showGridLines = True
+
+    ws_sum["B2"] = "LEDGERSTACK AI PRO — CPA SOFTWARE INTELLIGENCE"
+    ws_sum["B2"].font = title_font
+    ws_sum["B3"] = f"Verified Intelligence Workbook | Last Updated: {today_str} | Currency: USD"
+    ws_sum["B3"].font = subtitle_font
+
+    kpi_headers = ["Total Audited Tools", "Avg. Starting Price / Mo", "SOC 2 Type II Coverage"]
+    kpi_formulas = [
+        "=COUNTA(Full_Database!A2:A100)",
+        "=AVERAGE(Full_Database!C2:C100)",
+        '=COUNTIF(Full_Database!H2:H100,"*SOC 2 Type II*")/COUNTA(Full_Database!A2:A100)',
+    ]
+    kpi_formats = ["#,##0", "$#,##0", "0.0%"]
+
+    for idx, (label, formula, num_fmt) in enumerate(zip(kpi_headers, kpi_formulas, kpi_formats), start=2):
+        lbl_cell = ws_sum.cell(row=5, column=idx, value=label)
+        lbl_cell.font = Font(name="Calibri", size=9, bold=True, color="065F46")
+        lbl_cell.fill = accent_fill
+        lbl_cell.alignment = Alignment(horizontal="center", vertical="center")
+        lbl_cell.border = thin_border
+
+        val_cell = ws_sum.cell(row=6, column=idx, value=formula)
+        val_cell.font = Font(name="Calibri", size=14, bold=True, color="0F172A")
+        val_cell.fill = white_fill
+        val_cell.alignment = Alignment(horizontal="center", vertical="center")
+        val_cell.number_format = num_fmt
+        val_cell.border = thin_border
+
+    ws_sum.row_dimensions[5].height = 20
+    ws_sum.row_dimensions[6].height = 28
+
+    ws_sum["B8"] = "Category Breakdown & Pricing Benchmarks"
+    ws_sum["B8"].font = section_font
+
+    cat_headers = ["Category", "Tools Count", "Avg. Starting Price ($/mo)", "SOC 2 Type II Count"]
+    for idx, text in enumerate(cat_headers, start=2):
+        c = ws_sum.cell(row=9, column=idx, value=text)
+        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        c.fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+        c.alignment = Alignment(horizontal="center" if idx > 2 else "left", vertical="center")
+        c.border = thin_border
+    ws_sum.row_dimensions[9].height = 24
+
+    start_cat_row = 10
+    for offset, cat_name in enumerate(CATEGORIES):
+        r = start_cat_row + offset
+        fill = zebra_fill if offset % 2 == 1 else white_fill
+
+        c_cat = ws_sum.cell(row=r, column=2, value=cat_name)
+        c_cnt = ws_sum.cell(row=r, column=3, value=f'=COUNTIF(Full_Database!$B$2:$B$100, B{r})')
+        c_avg = ws_sum.cell(row=r, column=4, value=f'=IFERROR(AVERAGEIF(Full_Database!$B$2:$B$100, B{r}, Full_Database!$C$2:$C$100), 0)')
+        c_soc = ws_sum.cell(row=r, column=5, value=f'=COUNTIFS(Full_Database!$B$2:$B$100, B{r}, Full_Database!$H$2:$H$100, "*SOC 2 Type II*")')
+
+        c_cat.font = bold_body
+        c_cnt.font = body_font
+        c_avg.font = body_font
+        c_soc.font = body_font
+
+        c_cnt.alignment = Alignment(horizontal="center")
+        c_avg.alignment = Alignment(horizontal="right")
+        c_soc.alignment = Alignment(horizontal="center")
+
+        c_cnt.number_format = "#,##0"
+        c_avg.number_format = "$#,##0"
+        c_soc.number_format = "#,##0"
+
+        for cell in (c_cat, c_cnt, c_avg, c_soc):
+            cell.fill = fill
+            cell.border = thin_border
+        ws_sum.row_dimensions[r].height = 20
+
+    end_cat_row = start_cat_row + len(CATEGORIES) - 1
+    tot_row = end_cat_row + 1
+    ws_sum.cell(row=tot_row, column=2, value="Total / Overall Average").font = bold_body
+    ws_sum.cell(row=tot_row, column=3, value=f"=SUM(C{start_cat_row}:C{end_cat_row})").number_format = "#,##0"
+    ws_sum.cell(row=tot_row, column=4, value=f"=AVERAGE(D{start_cat_row}:D{end_cat_row})").number_format = "$#,##0"
+    ws_sum.cell(row=tot_row, column=5, value=f"=SUM(E{start_cat_row}:E{end_cat_row})").number_format = "#,##0"
+    for col in range(2, 6):
+        cell = ws_sum.cell(row=tot_row, column=col)
+        cell.font = bold_body
+        cell.fill = accent_fill
+        cell.border = thin_border
+        if col > 2:
+            cell.alignment = Alignment(horizontal="right" if col == 4 else "center")
+    ws_sum.row_dimensions[tot_row].height = 22
+
+    chart = BarChart()
+    chart.type = "col"
+    chart.style = 10
+    chart.title = "Avg. Starting Monthly Price by Category (USD)"
+    chart.y_axis.title = "USD / Month"
+    chart.x_axis.title = "Category"
+    chart.legend = None
+    chart.width = 18
+    chart.height = 10
+
+    data_ref = Reference(ws_sum, min_col=4, min_row=9, max_row=end_cat_row)
+    cats_ref = Reference(ws_sum, min_col=2, min_row=10, max_row=end_cat_row)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    ws_sum.add_chart(chart, "G5")
+
+    ws_full = wb.create_sheet(title="Full_Database")
+    ws_full.views.sheetView[0].showGridLines = True
+    full_headers = [
+        "Software Name", "Category", "Starting Price (USD/mo)", "Pricing Model",
+        "Hidden / Onboarding Costs", "CPA Workflow Summary", "ERP Integrations",
+        "Security & Compliance", "AI Data Privacy & Training Policy",
+        "Implementation Time", "Reported ROI Benchmark", "Target Firm Size", "Last Verified"
+    ]
+    ws_full.append(full_headers)
+    style_header_row(ws_full, 1, len(full_headers))
+    ws_full.freeze_panes = "A2"
+    ws_full.auto_filter.ref = f"A1:M{len(tools) + 1}"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        row_vals = [
+            t.get("name", ""),
+            t.get("category", ""),
+            int(t.get("starting_price_usd", 0) or 0),
+            t.get("pricing_model", ""),
+            t.get("hidden_costs", ""),
+            t.get("summary", ""),
+            ", ".join(t.get("integrations", [])),
+            ", ".join(t.get("security_compliance", [])),
+            t.get("ai_data_privacy", ""),
+            t.get("implementation_time", ""),
+            t.get("roi_metric", ""),
+            t.get("target_firm_size", ""),
+            t.get("last_verified", today_str),
+        ]
+        ws_full.append(row_vals)
+        ws_full.row_dimensions[idx].height = 34
+        for col in range(1, len(full_headers) + 1):
+            cell = ws_full.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.border = thin_border
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 3:
+                cell.number_format = "$#,##0"
+                cell.alignment = Alignment(horizontal="right", vertical="top")
+
+    ws_comp = wb.create_sheet(title="Compliance_&_ERP_Matrix")
+    ws_comp.views.sheetView[0].showGridLines = True
+    comp_headers = [
+        "Software Name", "Category", "Security & Compliance",
+        "AI Data Privacy & Training Policy", "ERP Integrations", "Implementation Time"
+    ]
+    ws_comp.append(comp_headers)
+    style_header_row(ws_comp, 1, len(comp_headers))
+    ws_comp.freeze_panes = "A2"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        vals = [
+            t.get("name", ""),
+            t.get("category", ""),
+            ", ".join(t.get("security_compliance", [])),
+            t.get("ai_data_privacy", ""),
+            ", ".join(t.get("integrations", [])),
+            t.get("implementation_time", ""),
+        ]
+        ws_comp.append(vals)
+        ws_comp.row_dimensions[idx].height = 32
+        for col in range(1, len(comp_headers) + 1):
+            cell = ws_comp.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.border = thin_border
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+    ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
+    ws_roi.views.sheetView[0].showGridLines = True
+    roi_headers = [
+        "Software Name", "Category", "Starting Price (USD/mo)",
+        "Pricing Model", "Hidden / Onboarding Costs", "Reported ROI Benchmark", "Target Firm Size"
+    ]
+    ws_roi.append(roi_headers)
+    style_header_row(ws_roi, 1, len(roi_headers))
+    ws_roi.freeze_panes = "A2"
+
+    for idx, t in enumerate(tools, start=2):
+        fill = zebra_fill if idx % 2 == 0 else white_fill
+        vals = [
+            t.get("name", ""),
+            t.get("category", ""),
+            int(t.get("starting_price_usd", 0) or 0),
+            t.get("pricing_model", ""),
+            t.get("hidden_costs", ""),
+            t.get("roi_metric", ""),
+            t.get("target_firm_size", ""),
+        ]
+        ws_roi.append(vals)
+        ws_roi.row_dimensions[idx].height = 30
+        for col in range(1, len(roi_headers) + 1):
+            cell = ws_roi.cell(row=idx, column=col)
+            cell.font = bold_body if col == 1 else body_font
+            cell.fill = fill
+            cell.border = thin_border
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if col == 3:
+                cell.number_format = "$#,##0"
+                cell.alignment = Alignment(horizontal="right", vertical="top")
+
+    for sheet in wb.worksheets:
+        auto_fit_columns(sheet)
+
+    wb.save(filename)
+
+
 def main():
-    today = datetime.utcnow().strftime("%Y-%m-%d")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=PROMPT
@@ -40,11 +316,9 @@ def main():
     for item in tools:
         item["last_verified"] = today
 
-    # 1. Guardar JSON publico para la web
     with open("tools.json", "w", encoding="utf-8") as f:
         json.dump(tools, f, indent=2, ensure_ascii=False)
 
-    # 2. Generar CSV Pro enriquecido (listo para subir/sincronizar en Drive)
     csv_fields = [
         "name", "category", "starting_price_usd", "pricing_model", "hidden_costs",
         "summary", "integrations", "security_compliance", "ai_data_privacy",
@@ -59,7 +333,8 @@ def main():
             row["security_compliance"] = ", ".join(t.get("security_compliance", []))
             writer.writerow(row)
 
-    # 3. Actualizar sitemap.xml automaticamente
+    build_excel_workbook(tools, today, "LedgerStack_AI_Pro_Database.xlsx")
+
     base_url = "https://ledgerstack-ai.vercel.app"
     urls = [f"  <url><loc>{base_url}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>"]
     for t in tools:
@@ -68,6 +343,7 @@ def main():
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap)
+
 
 if __name__ == "__main__":
     main()
