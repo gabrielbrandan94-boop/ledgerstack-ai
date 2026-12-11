@@ -4,25 +4,25 @@
     "name": "Vic.ai",
     "category": "Accounts Payable",
     "starting_price_usd": 500,
-    "pricing_model": "Volume-tiered SaaS based on invoice processing count, ~$500/mo typical entry",
-    "hidden_costs": "One-time implementation and setup fees ranging from $1,500 to $5,000 depending on ERP complexity.",
-    "summary": "Vic.ai utilizes proprietary autonomous AI models to process invoices, match POs, and code transactions with over 99% accuracy. It eliminates manual data entry and drastically speeds up the entire accounts payable workflow for accounting practices.",
+    "pricing_model": "Volume-based tiered subscription starting around $500/mo",
+    "hidden_costs": "Setup fees for custom ERP mapping and vendor master data cleansing.",
+    "summary": "Autonomous invoice processing platform that uses computer vision and deep learning to read, code, and approve bills. It eliminates manual data entry and continuously learns from accountant corrections.",
     "integrations": [
       "QuickBooks Online",
       "NetSuite",
+      "Xero",
       "Sage Intacct",
-      "Microsoft Dynamics 365",
-      "Xero"
+      "Microsoft Dynamics 365"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "GDPR",
-      "ISO 27001"
+      "ISO 27001",
+      "GDPR"
     ],
-    "ai_data_privacy": "Client financial data and proprietary models are strictly isolated and never used to train public or foundational LLMs.",
-    "implementation_time": "2-4 weeks with historical data ingestion and ERP mapping",
-    "roi_metric": "Reduces AP processing time by up to 80% and lowers cost per invoice significantly",
-    "target_firm_size": "Mid-to-large CPA firms managing high-volume client AP",
+    "ai_data_privacy": "Client financial data and proprietary accounting patterns are strictly excluded from public LLM training models.",
+    "implementation_time": "2-4 weeks",
+    "roi_metric": "Reduces AP processing time by up to 80% and lowers cost per invoice significantly.",
+    "target_firm_size": "Mid-to-large CPA and bookkeeping firms managing multiple entities",
     "is_pro_only": false,
     "last_verified": "2026-12-11"
   },
@@ -30,156 +30,130 @@
     "slug": "floqast",
     "name": "FloQast",
     "category": "Month-End Close",
-    "starting_price_usd": 650,
-    "pricing_model": "Annual subscription per entity/module, ~$7,800/yr minimum commitment",
-    "hidden_costs": "Implementation consulting fees and mandatory user training packages.",
-    "summary": "FloQast is an accounting operations platform powered by AI that automates the month-end close process, reconciliation management, and workflow tracking. It connects disparate trial balances and ERPs to provide real-time visibility into closing tasks.",
+    "starting_price_usd": 600,
+    "pricing_model": "Annual subscription based on entity count and user seats, ~$600/mo entry",
+    "hidden_costs": "Professional services required for initial workflow design and historical reconciliation mapping.",
+    "summary": "Workflow automation software built by accountants that centralizes the month-end close checklist, reconciliations, and document management. Its AI capabilities flag anomalies and match transactions automatically.",
     "integrations": [
       "NetSuite",
-      "Sage Intacct",
       "QuickBooks Online",
-      "Workday",
-      "Microsoft Dynamics"
+      "Xero",
+      "Sage Intacct",
+      "Workday"
     ],
     "security_compliance": [
       "SOC 2 Type II",
       "ISO 27001",
       "CCPA"
     ],
-    "ai_data_privacy": "Customer financial records are encrypted at rest and in transit, and data is explicitly excluded from third-party AI training pools.",
-    "implementation_time": "3-6 weeks depending on checklist and account reconciliation complexity",
-    "roi_metric": "Accelerates the month-end close cycle by 3 to 5 business days",
-    "target_firm_size": "CPA firms offering outsourced accounting for 20+ mid-market clients",
+    "ai_data_privacy": "Customer data is encrypted at rest and in transit, and never utilized to train third-party foundational models.",
+    "implementation_time": "4-6 weeks",
+    "roi_metric": "Accelerates the month-end close cycle by 3 to 5 business days on average.",
+    "target_firm_size": "CPA firms offering outsourced accounting to 20+ mid-market clients",
     "is_pro_only": false,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "cruzoe-ai",
-    "name": "Cruzoe AI",
-    "category": "Bookkeeping Automation",
-    "starting_price_usd": 300,
-    "pricing_model": "Per-client monthly subscription model scaled by transaction volume",
-    "hidden_costs": "Custom API integration setup fees for proprietary legacy systems.",
-    "summary": "Cruzoe AI acts as an autonomous AI bookkeeper that automatically categorizes transactions, flags anomalies, and reconciles bank feeds. It reduces routine ledger maintenance so staff accountants can focus on advisory services.",
-    "integrations": [
-      "QuickBooks Online",
-      "Xero",
-      "FreshBooks"
-    ],
-    "security_compliance": [
-      "SOC 2 Type II",
-      "GDPR"
-    ],
-    "ai_data_privacy": "All financial data is processed via private containerized LLM instances with zero data retention for external model training.",
-    "implementation_time": "1-2 weeks with chart-of-accounts mapping",
-    "roi_metric": "Cuts routine monthly bookkeeping hours per client by 60%",
-    "target_firm_size": "10-50 staff CPA and bookkeeping firms",
-    "is_pro_only": false,
-    "last_verified": "2026-12-11"
-  },
-  {
-    "slug": "leverage-tax",
+    "slug": "taxgpt",
     "name": "TaxGPT",
     "category": "Tax Research & Prep",
     "starting_price_usd": 250,
-    "pricing_model": "Per-seat monthly subscription with tiered query volumes",
-    "hidden_costs": "Enterprise onboarding fees for multi-office firm deployment.",
-    "summary": "TaxGPT leverages specialized legal and tax LLMs to instantly search through the Internal Revenue Code, IRS publications, and court rulings. It provides CPAs with accurate, cited tax research summaries in seconds.",
+    "pricing_model": "Per user monthly subscription with tiered query limits",
+    "hidden_costs": "Overage charges for high-volume complex tax code deep dives.",
+    "summary": "Specialized generative AI assistant trained exclusively on IRS code, tax court rulings, and state tax regulations. It delivers instant, cited tax research memos and answers complex preparer questions.",
     "integrations": [
-      "CCH Axcess",
-      "Thomson Reuters UltraTax",
-      "Microsoft Word",
-      "Adobe Acrobat"
+      "CPA.com ecosystem",
+      "Drake Tax",
+      "UltraTax CS",
+      "ProConnect Tax"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "HIPAA Compliant Data Standards",
+      "IRS Publication 1075 aligned"
+    ],
+    "ai_data_privacy": "Strict zero-data-retention policy; client PII and specific scenarios are never stored or used for model training.",
+    "implementation_time": "1-3 days",
+    "roi_metric": "Cuts tax research time per complicated return by up to 60%.",
+    "target_firm_size": "10-100 staff CPA firms",
+    "is_pro_only": false,
+    "last_verified": "2026-12-11"
+  },
+  {
+    "slug": "botkeeper",
+    "name": "Botkeeper",
+    "category": "Bookkeeping Automation",
+    "starting_price_usd": 450,
+    "pricing_model": "Per client entity monthly fee with tiered transaction volume",
+    "hidden_costs": "Mandatory onboarding package and initial chart of accounts standardization fee.",
+    "summary": "Comprehensive AI-driven bookkeeping platform that automates transaction categorization, data entry, and preliminary reconciliations. It empowers accounting staff to manage significantly more clients without adding headcount.",
+    "integrations": [
+      "QuickBooks Online",
+      "Xero",
+      "QuickBooks Desktop",
+      "Excel"
+    ],
+    "security_compliance": [
+      "SOC 2 Type II",
       "ISO 27001"
     ],
-    "ai_data_privacy": "Client tax identifiers and PII are scrubbed prior to model querying, and queries are never utilized to train foundational models.",
-    "implementation_time": "3-5 days for user provisioning and workflow integration",
-    "roi_metric": "Saves up to 4 hours of manual tax code research per complex return",
-    "target_firm_size": "CPA firms ranging from solo practitioners to 100+ staff",
+    "ai_data_privacy": "Proprietary machine learning models are trained only on anonymized data pools; individual client ledgers remain confidential.",
+    "implementation_time": "2-3 weeks",
+    "roi_metric": "Increases bookkeeping client capacity per staff member by 2.5x.",
+    "target_firm_size": "Growing bookkeeping and CPA practices",
     "is_pro_only": false,
     "last_verified": "2026-12-11"
   },
   {
     "slug": "mindbridge",
-    "name": "MindBridge",
+    "name": "MindBridge AI",
     "category": "Audit & Compliance",
-    "starting_price_usd": 1200,
-    "pricing_model": "Annual enterprise license based on firm revenue and engagement volume",
-    "hidden_costs": "Mandatory professional services onboarding and auditor certification courses.",
-    "summary": "MindBridge is an AI-powered financial risk discovery platform that analyzes 100% of general ledger transactions using anomaly detection and risk scoring. It transforms traditional sample-based audits into comprehensive digital assurance engagements.",
+    "starting_price_usd": 850,
+    "pricing_model": "Annual enterprise license scaled by engagement volume and firm revenue",
+    "hidden_costs": "Required advanced user training and custom ERP data ingestion setup.",
+    "summary": "AI-powered risk discovery platform that analyzes 100% of general ledger transactions rather than traditional statistical samples. It automatically detects anomalies, fraud indicators, and human errors across financial data.",
     "integrations": [
       "NetSuite",
-      "Sage Intacct",
       "QuickBooks Online",
-      "Workday",
+      "Xero",
+      "Sage Intacct",
       "SAP"
     ],
     "security_compliance": [
       "SOC 2 Type II",
       "ISO 27001",
       "GDPR",
-      "CCPA"
+      "PIPEDA"
     ],
-    "ai_data_privacy": "Audit data is processed within secure dedicated cloud silos; data is strictly prohibited from being used in public LLM training.",
-    "implementation_time": "3-4 weeks including historical data ingestion and partner training",
-    "roi_metric": "Identifies 95+ percent of high-risk anomalies that traditional sampling misses",
+    "ai_data_privacy": "All financial data is processed in isolated tenant environments and excluded from public model training.",
+    "implementation_time": "3-4 weeks",
+    "roi_metric": "Reduces manual audit sampling time by 70% while improving risk detection accuracy.",
     "target_firm_size": "Mid-to-large regional audit and assurance CPA firms",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "pilot",
-    "name": "Pilot",
-    "category": "Bookkeeping Automation",
-    "starting_price_usd": 599,
-    "pricing_model": "Monthly subscription scaled by company expense and revenue tier",
-    "hidden_costs": "Catch-up bookkeeping fees for disorganized historical books.",
-    "summary": "Pilot combines dedicated human accounting oversight with proprietary AI tooling to automate bookkeeping, R&D tax credit documentation, and financial reporting. It enables CPA firms to white-label or partner for scalable back-office support.",
+    "slug": "casetext-co-counsel",
+    "name": "CoCounsel",
+    "category": "Tax Research & Prep",
+    "starting_price_usd": 500,
+    "pricing_model": "Per user monthly subscription with document analysis caps",
+    "hidden_costs": "Additional charges for bulk document review processing during IRS audit defenses.",
+    "summary": "Advanced legal and tax AI assistant that reviews complex IRS code, document collections, and prior rulings in minutes. It surfaces precise legal and tax precedents to support firm advisory work.",
     "integrations": [
-      "QuickBooks Online",
-      "Xero",
-      "Stripe",
-      "Gusto",
-      "Ramp"
+      "Microsoft Word",
+      "Outlook",
+      "SharePoint",
+      "Dropbox"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "GDPR"
+      "ISO 27001",
+      "HIPAA"
     ],
-    "ai_data_privacy": "Proprietary AI automation runs on secure private infrastructure with complete exclusion from external LLM training loops.",
-    "implementation_time": "1-2 weeks for account onboarding and baseline reconciliation",
-    "roi_metric": "Reduces back-office overhead costs by up to 50% for growing clients",
-    "target_firm_size": "CPA firms scaling outsourced bookkeeping practices",
-    "is_pro_only": true,
-    "last_verified": "2026-12-11"
-  },
-  {
-    "slug": "treasury-prime",
-    "name": "Numeric",
-    "category": "Month-End Close",
-    "starting_price_usd": 800,
-    "pricing_model": "Per-entity tiered SaaS pricing structure",
-    "hidden_costs": "Custom ERP connector build fees if integrating non-standard systems.",
-    "summary": "Numeric is an AI-native accounting assistant built specifically to automate reconciliations, variance analysis, and audit trail generation during the month-end close. It monitors ERP changes and flags discrepancies instantly.",
-    "integrations": [
-      "NetSuite",
-      "QuickBooks Online",
-      "Stripe",
-      "Snowflake",
-      "Ramp"
-    ],
-    "security_compliance": [
-      "SOC 2 Type II",
-      "ISO 27001"
-    ],
-    "ai_data_privacy": "Financial data is fully encrypted with zero retention policies applied to all underlying LLM inference providers.",
-    "implementation_time": "1-2 weeks with direct ERP API connection",
-    "roi_metric": "Cuts variance analysis and reconciliation prep time by 70%",
-    "target_firm_size": "CPA firms managing tech-forward venture-backed startup clients",
+    "ai_data_privacy": "Enterprise-grade privacy guarantees that uploaded client data is kept private and never exposed to public LLM training sets.",
+    "implementation_time": "1 week",
+    "roi_metric": "Saves 10-15 hours per week on complex legal and tax memo drafting.",
+    "target_firm_size": "CPA and tax law firms handling complex multi-state disputes",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
@@ -187,90 +161,63 @@
     "slug": "trullion",
     "name": "Trullion",
     "category": "Audit & Compliance",
-    "starting_price_usd": 1500,
-    "pricing_model": "Annual contract structured around module access (Leases, Revenue, Audit)",
-    "hidden_costs": "Implementation setup and data migration consulting packages.",
-    "summary": "Trullion uses artificial intelligence to automatically connect unstructured source documents (like PDFs, lease contracts, and invoices) with structured general ledger data. It automates lease accounting compliance and streamlines audit workflows.",
+    "starting_price_usd": 1200,
+    "pricing_model": "Annual contract based on modules (Leases, Revenue, Audit) and entity count",
+    "hidden_costs": "Implementation fees for automated unstructured document parsing configuration.",
+    "summary": "AI-powered accounting and audit automation platform that connects unstructured source documents (PDF leases, contracts) to structured general ledger data. It streamlines compliance for ASC 842, ASC 606, and audit workpapers.",
     "integrations": [
       "NetSuite",
       "Sage Intacct",
       "Workday",
-      "QuickBooks Online"
+      "QuickBooks Enterprise"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "ISO 27001",
-      "GDPR"
+      "ISO 27001"
     ],
-    "ai_data_privacy": "All contract and financial document text parsing is conducted in isolated environments with zero third-party AI training exposure.",
-    "implementation_time": "2-4 weeks for document repository and ledger linkage",
-    "roi_metric": "Decreases lease accounting and audit prep cycle times by over 75%",
-    "target_firm_size": "CPA firms with dedicated audit, advisory, and CFO service lines",
+    "ai_data_privacy": "Client lease and contract data is fully isolated; zero data retention for underlying LLM API calls.",
+    "implementation_time": "3-5 weeks",
+    "roi_metric": "Cuts lease accounting and audit prep time by 75%.",
+    "target_firm_size": "Mid-market CPA firms providing outsourced CFO and audit services",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "joi-financial",
-    "name": "Causal",
-    "category": "FP&A & Advisory",
-    "starting_price_usd": 750,
-    "pricing_model": "Tiered monthly pricing based on user seats and data connector count",
-    "hidden_costs": "Advanced financial model migration and custom dashboard design fees.",
-    "summary": "Causal is an AI-powered modeling and forecasting tool that replaces traditional Excel spreadsheets with clean, auditable logic and natural language scenario planning. It allows advisory CPAs to build dynamic client forecasts in minutes.",
-    "integrations": [
-      "QuickBooks Online",
-      "Xero",
-      "NetSuite",
-      "Salesforce",
-      "HubSpot"
-    ],
-    "security_compliance": [
-      "SOC 2 Type II",
-      "GDPR"
-    ],
-    "ai_data_privacy": "Client forecast metrics and financial models are strictly isolated and never shared or used for foundational model training.",
-    "implementation_time": "1-3 weeks depending on historical financial model complexity",
-    "roi_metric": "Cuts advisory financial modeling and scenario planning time by 65%",
-    "target_firm_size": "CPA firms expanding into fractional CFO and advisory services",
-    "is_pro_only": true,
-    "last_verified": "2026-12-11"
-  },
-  {
-    "slug": "taxbit",
-    "name": "TaxBit",
+    "slug": "aten",
+    "name": "Aten",
     "category": "Tax Research & Prep",
     "starting_price_usd": 400,
-    "pricing_model": "Per-entity annual licensing with tiered transaction volume",
-    "hidden_costs": "Custom exchange and wallet API integration fees for high-volume traders.",
-    "summary": "TaxBit automates digital asset and cryptocurrency accounting, tax calculation, and IRS form generation for enterprise clients and accounting practices. It synchronizes multi-wallet transaction history to ensure complete compliance.",
+    "pricing_model": "Per-seat monthly software license with volume-based return tiers",
+    "hidden_costs": "Premium support and custom tax form mapping add-ons.",
+    "summary": "AI tax assistant designed specifically for CPA tax professionals to parse K-1s, 1099s, and complex partnership agreements automatically. It drafts tax return workpapers and flags missing schedules instantly.",
     "integrations": [
-      "QuickBooks Online",
-      "NetSuite",
-      "Major Crypto Exchanges",
-      "Custody Wallets"
+      "UltraTax CS",
+      "CCH Axcess",
+      "Drake Tax",
+      "ProConnect Tax"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "ISO 27001",
-      "AICPA SOC for Cybersecurity"
+      "IRS 1075 standards"
     ],
-    "ai_data_privacy": "All digital asset valuation and transaction records are encrypted and excluded from public model training datasets.",
-    "implementation_time": "1-2 weeks with exchange API synchronization",
-    "roi_metric": "Reduces crypto tax reconciliation and reporting labor by up to 90%",
-    "target_firm_size": "CPA firms handling high-net-worth clients with digital assets",
+    "ai_data_privacy": "Taxpayer PII and financial records are processed with strict encryption and never retained or used for AI improvement.",
+    "implementation_time": "1-2 weeks",
+    "roi_metric": "Reduces K-1 data entry and review time by up to 70% during peak tax season.",
+    "target_firm_size": "CPA firms filing 500+ business and individual returns annually",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "chaser",
-    "name": "Chaser",
-    "category": "Accounts Payable",
-    "starting_price_usd": 150,
-    "pricing_model": "Per-organization monthly subscription tiered by accounts receivable volume",
-    "hidden_costs": "Setup assistance fees for customized multi-step communication templates.",
-    "summary": "Chaser uses predictive AI to determine optimal follow-up schedules and personalized email reminders for unpaid invoices. It automates accounts receivable collections while preserving client relationship tones.",
+    "slug": "numeric",
+    "name": "Numeric",
+    "category": "Month-End Close",
+    "starting_price_usd": 400,
+    "pricing_model": "Per entity monthly pricing tailored for growing accounting practices",
+    "hidden_costs": "Initial historical ledger import and AI rule training setup.",
+    "summary": "AI-native month-end close platform that automates balance sheet reconciliations, flags ledger anomalies, and drafts variance explanations. It acts as a co-pilot for staff accountants managing multiple client books.",
     "integrations": [
       "QuickBooks Online",
+      "NetSuite",
       "Xero",
       "Sage Intacct",
       "Stripe"
@@ -279,115 +226,165 @@
       "SOC 2 Type II",
       "GDPR"
     ],
-    "ai_data_privacy": "Invoicing metadata and communication logs are stored securely with strict data isolation from public LLMs.",
-    "implementation_time": "3-5 days for ERP linking and template configuration",
-    "roi_metric": "Improves cash flow and shortens Days Sales Outstanding (DSO) by an average of 15 days",
-    "target_firm_size": "Bookkeeping and CPA firms managing client cash collections",
+    "ai_data_privacy": "Zero LLM training on customer financial ledgers; strict adherence to enterprise data privacy agreements.",
+    "implementation_time": "1-2 weeks",
+    "roi_metric": "Decreases variance analysis drafting time by 80%.",
+    "target_firm_size": "Outsourced accounting firms with 10-50 staff members",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "docyt",
-    "name": "Docyt",
-    "category": "Bookkeeping Automation",
-    "starting_price_usd": 350,
-    "pricing_model": "Per-business tier based on revenue, document volume, and module selection",
-    "hidden_costs": "Onboarding implementation and legacy document digitization fees.",
-    "summary": "Docyt is an AI-powered automation platform that centralizes expense management, revenue reconciliation, and document gathering into a single ledger workflow. It leverages machine learning to categorize complex receipts and bank feeds automatically.",
-    "integrations": [
-      "QuickBooks Online",
-      "Xero",
-      "Toast POS",
-      "Clover",
-      "Gusto"
-    ],
-    "security_compliance": [
-      "SOC 2 Type II",
-      "PCI-DSS"
-    ],
-    "ai_data_privacy": "All extracted document data and financial categories remain private and are excluded from public LLM model training.",
-    "implementation_time": "2-3 weeks for chart-of-accounts syncing and POS integration",
-    "roi_metric": "Automates up to 90% of routine receipt collection and ledger coding",
-    "target_firm_size": "CPA practices specializing in hospitality, retail, and multi-location businesses",
-    "is_pro_only": true,
-    "last_verified": "2026-12-11"
-  },
-  {
-    "slug": "centime",
-    "name": "Centime",
+    "slug": "joi-financial",
+    "name": "Joi",
     "category": "FP&A & Advisory",
-    "starting_price_usd": 450,
-    "pricing_model": "Monthly SaaS subscription priced per entity with cash flow modules",
-    "hidden_costs": "Implementation consulting packages for complex multi-entity bank structures.",
-    "summary": "Centime provides an AI-driven cash flow control tower that unifies AP, AR, treasury, and financial planning for small and mid-sized businesses. It empowers CPA advisory teams to deliver real-time cash visibility and automated forecasting.",
+    "starting_price_usd": 750,
+    "pricing_model": "Tiered monthly subscription based on client headcount and model complexity",
+    "hidden_costs": "Custom dashboard design and advisory report template setup fees.",
+    "summary": "Generative AI financial analyst that automatically builds cash flow forecasts, budget vs. actual reports, and advisory narratives for CPA clients. It translates complex financial statements into conversational insights.",
     "integrations": [
       "QuickBooks Online",
-      "Sage Intacct",
       "Xero",
-      "Major US Bank Feeds"
+      "NetSuite",
+      "Excel",
+      "Google Sheets"
     ],
     "security_compliance": [
       "SOC 2 Type II",
-      "Bank-grade 256-bit Encryption"
+      "ISO 27001"
     ],
-    "ai_data_privacy": "Financial metrics and banking data are kept confidential and are never used to train public machine learning algorithms.",
-    "implementation_time": "1-2 weeks with bank and ERP authentication",
-    "roi_metric": "Saves 15+ hours per month on cash flow reporting and forecasting tasks",
-    "target_firm_size": "CPA advisory practices serving SMB clients",
+    "ai_data_privacy": "Client financial models and data points are securely firewalled; never utilized to train shared AI foundational networks.",
+    "implementation_time": "2 weeks",
+    "roi_metric": "Reduces monthly advisory report creation time from 4 hours to 15 minutes per client.",
+    "target_firm_size": "CPA firms scaling high-margin advisory and fractional CFO services",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "auditoria-ai",
-    "name": "Auditoria.ai",
-    "category": "Accounts Payable",
-    "starting_price_usd": 1000,
-    "pricing_model": "Annual enterprise SaaS contract based on ERP transaction throughput",
-    "hidden_costs": "Mandatory technical deployment and AI tuning implementation fees.",
-    "summary": "Auditoria is an AI-powered automation agent suite for corporate finance that automates vendor help desks, collections, AP inquiries, and audit compliance checks. It embeds conversational AI directly into corporate communication channels.",
+    "slug": "glide",
+    "name": "Glide",
+    "category": "Bookkeeping Automation",
+    "starting_price_usd": 300,
+    "pricing_model": "Per active client ledger monthly subscription model",
+    "hidden_costs": "Additional fees for multi-currency or complex inventory client onboarding.",
+    "summary": "AI-powered bookkeeping automation tool that standardizes transaction clean-up, bank feeds reconciliation, and receipt matching. It streamlines day-to-day bookkeeping workflows for junior staff.",
+    "integrations": [
+      "QuickBooks Online",
+      "Xero",
+      "Dext",
+      "Bill.com"
+    ],
+    "security_compliance": [
+      "SOC 2 Type II"
+    ],
+    "ai_data_privacy": "Client bank data and categorization choices are strictly kept confidential and excluded from model training.",
+    "implementation_time": "1 week",
+    "roi_metric": "Cuts routine transaction categorization effort by 65%.",
+    "target_firm_size": "Small-to-midsize bookkeeping and CPA firms",
+    "is_pro_only": true,
+    "last_verified": "2026-12-11"
+  },
+  {
+    "slug": "okms",
+    "name": "AuditFile",
+    "category": "Audit & Compliance",
+    "starting_price_usd": 350,
+    "pricing_model": "Per user monthly fee plus tiered engagement storage",
+    "hidden_costs": "Custom audit program template configuration charges.",
+    "summary": "Cloud-based audit automation suite integrated with AI workpaper review and trial balance management. It helps CPA firms conduct efficient compilations, reviews, and audits with built-in peer review checklists.",
+    "integrations": [
+      "QuickBooks Online",
+      "Xero",
+      "Excel",
+      "Trial Balance software"
+    ],
+    "security_compliance": [
+      "SOC 2 Type II",
+      "AICPA peer review compliant"
+    ],
+    "ai_data_privacy": "All audit workpapers and trial balances are encrypted and restricted from third-party AI training pipelines.",
+    "implementation_time": "1-2 weeks",
+    "roi_metric": "Reduces compilation and review engagement hours by 30%.",
+    "target_firm_size": "Local and regional CPA firms handling attest services",
+    "is_pro_only": true,
+    "last_verified": "2026-12-11"
+  },
+  {
+    "slug": "pulse-fpa",
+    "name": "Pulse FP&A",
+    "category": "FP&A & Advisory",
+    "starting_price_usd": 900,
+    "pricing_model": "Annual subscription billed monthly based on connected client revenue volume",
+    "hidden_costs": "Setup and data consolidation fees for complex multi-entity structures.",
+    "summary": "AI-driven financial planning and analysis tool that automates KPI tracking, scenario modeling, and board deck generation for CPA advisory practices. It spots cash flow crunches before they impact client operations.",
     "integrations": [
       "NetSuite",
-      "Sage Intacct",
-      "Workday",
-      "SAP",
-      "Microsoft Outlook"
+      "QuickBooks Online",
+      "Xero",
+      "Salesforce",
+      "HubSpot"
     ],
     "security_compliance": [
       "SOC 2 Type II",
       "ISO 27001",
       "GDPR"
     ],
-    "ai_data_privacy": "Enterprise financial records and correspondence are processed in private tenant spaces with zero training leakage to foundational models.",
-    "implementation_time": "3-5 weeks for ERP and email client integration",
-    "roi_metric": "Accelerates vendor response times by 85% and reduces manual AP inquiries",
-    "target_firm_size": "Top 100 CPA firms and large outsourced accounting practices",
+    "ai_data_privacy": "Client financial figures are stored in encrypted partitions and never shared with external AI model developers.",
+    "implementation_time": "3-4 weeks",
+    "roi_metric": "Enables firms to deliver complex advisory packages with 50% fewer labor hours.",
+    "target_firm_size": "Forward-thinking CPA firms expanding into fractional CFO advisory",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   },
   {
-    "slug": "dyedx",
-    "name": "Dext",
-    "category": "Bookkeeping Automation",
-    "starting_price_usd": 180,
-    "pricing_model": "Per-firm monthly subscription tiered by active document upload volume",
-    "hidden_costs": "Additional charges for premium bank feed and multi-user scaling seats.",
-    "summary": "Dext utilizes advanced OCR and AI extraction technology to automatically capture receipts, invoices, and bank statements from multiple sources. It extracts line-item details and publishes clean transaction entries directly to client general ledgers.",
+    "slug": "validis",
+    "name": "Validis",
+    "category": "Audit & Compliance",
+    "starting_price_usd": 650,
+    "pricing_model": "Pay-per-extraction or annual volume subscription tier",
+    "hidden_costs": "Implementation support for legacy desktop ERP data connectors.",
+    "summary": "Standardized financial data sharing and AI cleaning platform that extracts and normalizes general ledger and AR/AP data from virtually any accounting package. It feeds clean data directly into firm audit and advisory tools.",
     "integrations": [
-      "QuickBooks Online",
-      "Xero",
+      "QuickBooks Desktop/Online",
       "Sage",
-      "FreeAgent",
-      "Microsoft Dynamics"
+      "Microsoft Dynamics",
+      "NetSuite",
+      "Xero"
+    ],
+    "security_compliance": [
+      "SOC 2 Type II",
+      "ISO 27001"
+    ],
+    "ai_data_privacy": "Extracted accounting data is cleansed in a secure, isolated sandbox and never used to train machine learning models.",
+    "implementation_time": "1 week",
+    "roi_metric": "Eliminates 90% of time spent chasing and formatting client data files for audits.",
+    "target_firm_size": "CPA firms performing audits, advisory, and forensic accounting",
+    "is_pro_only": true,
+    "last_verified": "2026-12-11"
+  },
+  {
+    "slug": "klarity",
+    "name": "Klarity",
+    "category": "Month-End Close",
+    "starting_price_usd": 1500,
+    "pricing_model": "Enterprise annual contract based on document volume and contract count",
+    "hidden_costs": "Custom revenue recognition rule configuration and onboarding fees.",
+    "summary": "AI document automation platform for revenue recognition and month-end close controls. It reads complex customer contracts and sales orders, automatically verifying them against billings and general ledger revenue entries.",
+    "integrations": [
+      "Salesforce",
+      "NetSuite",
+      "Stripe",
+      "Workday",
+      "Sage Intacct"
     ],
     "security_compliance": [
       "SOC 2 Type II",
       "ISO 27001",
-      "GDPR"
+      "HIPAA"
     ],
-    "ai_data_privacy": "Extracted document fields and receipt contents are processed securely and excluded from all public model training sets.",
-    "implementation_time": "1 week for practice account setup and staff onboarding",
-    "roi_metric": "Saves an average of 4 minutes per receipt and invoice processed",
-    "target_firm_size": "Bookkeeping and CPA firms of all sizes handling high document volume",
+    "ai_data_privacy": "Strict enterprise security ensures customer contracts and revenue data remain entirely private and excluded from LLM training.",
+    "implementation_time": "4-6 weeks",
+    "roi_metric": "Reduces revenue contract review time and SOX compliance testing by 85%.",
+    "target_firm_size": "Large regional CPA firms with enterprise audit and advisory clients",
     "is_pro_only": true,
     "last_verified": "2026-12-11"
   }
