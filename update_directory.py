@@ -31,7 +31,7 @@ Return ONLY valid JSON (no markdown fences) where each object has these exact ke
 def main():
     today = datetime.utcnow().strftime("%Y-%m-%d")
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=PROMPT
     )
     raw = response.text.strip().removeprefix("```json").removesuffix("```").strip()
