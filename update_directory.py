@@ -7,6 +7,7 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.chart import BarChart, Reference
+from openpyxl.worksheet.datavalidation import DataValidation
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
@@ -57,14 +58,14 @@ def style_header_row(ws, row_idx, max_col):
     ws.row_dimensions[row_idx].height = 26
 
 
-def auto_fit_columns(ws, min_width=14, max_width=46):
+def auto_fit_columns(ws, min_width=14, max_width=48):
     for col in ws.columns:
         col_letter = get_column_letter(col[0].column)
         max_len = 0
         for cell in col:
             val = str(cell.value or "")
             if val.startswith("="):
-                val = "12345678"
+                val = "123456789012"
             first_line = max((len(line) for line in val.splitlines()), default=0)
             if first_line > max_len:
                 max_len = first_line
@@ -77,6 +78,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
     white_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
     accent_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
+    selector_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
     title_font = Font(name="Calibri", size=16, bold=True, color="0F172A")
     subtitle_font = Font(name="Calibri", size=10, italic=True, color="475569")
     section_font = Font(name="Calibri", size=12, bold=True, color="065F46")
@@ -88,7 +90,14 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
         top=Side(style="thin", color="E2E8F0"),
         bottom=Side(style="thin", color="E2E8F0"),
     )
+    selector_border = Border(
+        left=Side(style="medium", color="D97706"),
+        right=Side(style="medium", color="D97706"),
+        top=Side(style="medium", color="D97706"),
+        bottom=Side(style="medium", color="D97706"),
+    )
 
+    # 1. EXECUTIVE SUMMARY
     ws_sum = wb.active
     ws_sum.title = "Executive_Summary"
     ws_sum.views.sheetView[0].showGridLines = True
@@ -194,6 +203,81 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
     chart.set_categories(cats_ref)
     ws_sum.add_chart(chart, "G5")
 
+    # 2. TOOL INSPECTOR (SINGLE-TOOL VIEW WITH DROPDOWN)
+    ws_insp = wb.create_sheet(title="Tool_Inspector")
+    ws_insp.views.sheetView[0].showGridLines = True
+
+    ws_insp["B2"] = "SINGLE TOOL DEEP-DIVE INSPECTOR"
+    ws_insp["B2"].font = title_font
+    ws_insp["B3"] = "Select a software tool from the dropdown below to inspect its full CPA brief."
+    ws_insp["B3"].font = subtitle_font
+
+    ws_insp["B5"] = "Selected Tool:"
+    ws_insp["B5"].font = Font(name="Calibri", size=11, bold=True, color="0F172A")
+    ws_insp["B5"].fill = accent_fill
+    ws_insp["B5"].alignment = Alignment(horizontal="left", vertical="center")
+    ws_insp["B5"].border = thin_border
+
+    default_tool = tools[0]["name"] if tools else ""
+    ws_insp["C5"] = default_tool
+    ws_insp["C5"].font = Font(name="Calibri", size=11, bold=True, color="0F172A")
+    ws_insp["C5"].fill = selector_fill
+    ws_insp["C5"].alignment = Alignment(horizontal="left", vertical="center")
+    ws_insp["C5"].border = selector_border
+    ws_insp.row_dimensions[5].height = 26
+
+    dv = DataValidation(
+        type="list",
+        formula1="=Full_Database!$A$2:$A$100",
+        allow_blank=False,
+    )
+    dv.promptTitle = "Select Tool"
+    dv.prompt = "Choose a software tool (e.g., Vic.ai or FloQast) to load its profile."
+    ws_insp.add_data_validation(dv)
+    dv.add(ws_insp["C5"])
+
+    # Maps Inspector rows to Full_Database columns (A=1..M=13)
+    inspector_fields = [
+        ("Category", 2, "@", 24),
+        ("Starting Price (USD/mo)", 3, "$#,##0", 24),
+        ("Pricing Model", 4, "@", 34),
+        ("Hidden / Onboarding Costs", 5, "@", 36),
+        ("CPA Workflow Summary", 6, "@", 54),
+        ("ERP Integrations", 7, "@", 36),
+        ("Security & Compliance", 8, "@", 36),
+        ("AI Data Privacy & Training Policy", 9, "@", 54),
+        ("Implementation Time", 10, "@", 34),
+        ("Reported ROI Benchmark", 11, "@", 44),
+        ("Target Firm Size", 12, "@", 30),
+        ("Last Verified", 13, "@", 22),
+    ]
+
+    for idx, (label, col_idx, num_fmt, row_h) in enumerate(inspector_fields, start=7):
+        fill = zebra_fill if idx % 2 == 1 else white_fill
+        lbl = ws_insp.cell(row=idx, column=2, value=label)
+        lbl.font = bold_body
+        lbl.fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
+        lbl.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+        lbl.border = thin_border
+
+        col_let = get_column_letter(col_idx)
+        formula = (
+            f'=IF($C$5="","",IFERROR('
+            f'INDEX(Full_Database!${col_let}$2:${col_let}$100,MATCH($C$5,Full_Database!$A$2:$A$100,0)),'
+            f'"Not found"))'
+        )
+        val = ws_insp.cell(row=idx, column=3, value=formula)
+        val.font = body_font
+        val.fill = fill
+        val.border = thin_border
+        if num_fmt != "@":
+            val.number_format = num_fmt
+            val.alignment = Alignment(horizontal="left", vertical="top")
+        else:
+            val.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+        ws_insp.row_dimensions[idx].height = row_h
+
+    # 3. FULL DATABASE
     ws_full = wb.create_sheet(title="Full_Database")
     ws_full.views.sheetView[0].showGridLines = True
     full_headers = [
@@ -236,6 +320,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
                 cell.number_format = "$#,##0"
                 cell.alignment = Alignment(horizontal="right", vertical="top")
 
+    # 4. COMPLIANCE & ERP MATRIX
     ws_comp = wb.create_sheet(title="Compliance_&_ERP_Matrix")
     ws_comp.views.sheetView[0].showGridLines = True
     comp_headers = [
@@ -265,6 +350,7 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
             cell.border = thin_border
             cell.alignment = Alignment(vertical="top", wrap_text=True)
 
+    # 5. PRICING & ROI BENCHMARKS
     ws_roi = wb.create_sheet(title="Pricing_&_ROI_Benchmarks")
     ws_roi.views.sheetView[0].showGridLines = True
     roi_headers = [
@@ -300,6 +386,9 @@ def build_excel_workbook(tools, today_str, filename="LedgerStack_AI_Pro_Database
 
     for sheet in wb.worksheets:
         auto_fit_columns(sheet)
+
+    ws_insp.column_dimensions["B"].width = 34
+    ws_insp.column_dimensions["C"].width = 62
 
     wb.save(filename)
 
